@@ -87,6 +87,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 .pick{display:inline-flex;align-items:center;gap:9px;border:1px dashed #cbb894;border-radius:9px;
   padding:11px 16px;font-size:14px;background:#fffdf7;cursor:pointer;color:#6a5e4c}
 .pick input{display:none}
+#photos{display:none}
 .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
 .actions .btn.primary{min-width:150px}
 .status{font-size:13.5px;line-height:1.7;color:var(--muted);margin-top:12px}
@@ -246,12 +247,18 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
     const headers={'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
     if(token) headers['Authorization']='Bearer '+token;
     if(opts.body) headers['Content-Type']='application/json';
-    const r=await fetch(API+path,{method:opts.method||'GET',headers,body:opts.body,cache:'no-store'});
+    let r;
+    try{
+      r=await fetch(API+path,{method:opts.method||'GET',headers,body:opts.body,cache:'no-store'});
+    }catch(e){
+      const err=new Error('연결하지 못했습니다 ('+e.message+')');
+      err.network=true; err.path=path; throw err;
+    }
     const text=await r.text();
     let data=null; try{data=text?JSON.parse(text):null}catch(e){data=null}
     if(!r.ok){
       const msg=(data&&data.message)||('HTTP '+r.status);
-      const err=new Error(msg+' ('+r.status+')'); err.status=r.status; err.data=data; throw err;
+      const err=new Error(msg+' ('+r.status+')'); err.status=r.status; err.data=data; err.path=path; throw err;
     }
     return data;
   }
@@ -487,6 +494,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
   });
 
   async function save(){
+    let step='시작';
     const key=$('#board').value, title=$('#title').value.trim(), body=$('#body').value;
     const date=$('#date').value||todayISO();
     if(!title){ setStatus('제목을 적어 주세요.','err'); $('#title').focus(); return; }
@@ -509,6 +517,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
       }
       if(moved) changes.push({path:'content/posts/'+editing.key+'/'+editing.no+'.json', content:null});
 
+      step='사진 준비';
       const photos=await preparePhotos(msg=>setStatus(msg));
       photos.forEach(ph=>{
         changes.push({path:ph.mainPath, content:ph.mainBytes});
@@ -532,6 +541,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
       changes.push({path:'content/posts/'+key+'/'+no+'.json', content:JSON.stringify(rec,null,1)});
 
       setStatus(photos.length?('올리는 중… 사진 '+photos.length+'장'):'올리는 중…');
+      step='올리기';
       const sha=await commitFiles(changes,(isEditing?'글 고침 — ':'새 글 — ')+title);
       const url=HOME+'post/'+key+'-'+no+'.html';
       resetEditor(); loadList();
@@ -540,7 +550,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
         '· <a href="'+HOME+'" target="_blank" rel="noopener">홈페이지 열기</a><span id="deployNote"> · 반영 확인 중…</span>');
       watchDeploy(sha);
     }catch(err){
-      setStatus('저장하지 못했습니다: '+friendly(err),'err');
+      setStatus((step==='시작'?'':step+'에서 ')+'저장하지 못했습니다: '+friendly(err),'err');
     }finally{ $('#publishBtn').disabled=false; }
   }
 
@@ -549,6 +559,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
     if(err.status===403) return '이 열쇠에는 저장 권한이 없습니다.';
     if(err.status===404) return '저장소를 찾지 못했습니다. 열쇠의 저장소 선택을 확인해 주세요.';
     if(/rate limit/i.test(err.message||'')) return '잠시 뒤에 다시 해 보세요(요청이 너무 많았습니다).';
+    if(err.network) return '인터넷 연결을 확인한 뒤 다시 눌러 주세요. ('+(err.path||'')+' '+err.message+')';
     return err.message||'알 수 없는 문제가 생겼습니다.';
   }
 
