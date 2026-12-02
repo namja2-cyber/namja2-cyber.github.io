@@ -98,11 +98,42 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
   padding:11px 14px;font-size:13.5px;line-height:1.65;margin:-4px 0 14px}
 .notice.err{background:#fbeee9;border-color:#e6c8bd;color:var(--warn)}
 .notice a{color:inherit;border-bottom:1px solid rgba(0,0,0,.15)}
+/* 삭제 확인 상자 — 브라우저 팝업 대신 그 자리에서 한 번 더 묻는다 */
+.confirm-box{flex:0 0 100%;width:100%;margin:2px 0 10px;padding:13px 14px 14px;background:#fbeee9;
+  border:1px solid #e6c8bd;border-left:4px solid var(--warn);border-radius:10px;text-align:left}
+.confirm-box .cmsg{margin:0;font-size:14.5px;font-weight:600;color:#8c3225;line-height:1.55}
+.confirm-box .csub{margin:4px 0 11px;font-size:12.5px;color:#8b6f65;line-height:1.6;word-break:break-all}
+.confirm-box .cbtn{display:flex;gap:8px;flex-wrap:wrap}
+.btn.danger-solid{background:var(--warn);border-color:var(--warn);color:#fff}
+.btn.danger-solid:hover{background:#8c3225}
+.cbox-host:empty{display:none}
+/* 삭제 진행 상황 띠 — 단계가 하나씩 나타나고 끝나면 체크로 바뀐다 */
+.progress{background:#fff6e6;border:1px solid #e4d2b2;border-left:4px solid var(--accent);
+  border-radius:10px;padding:13px 15px 14px;margin:-4px 0 14px}
+.progress .phead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.progress .ptitle{font-size:11px;letter-spacing:.16em;color:#8b6f45}
+.progress .pclose{border:0;background:transparent;color:#a89a83;font-size:18px;line-height:1;
+  padding:2px 5px;cursor:pointer;border-radius:6px}
+.progress .pclose:hover{background:rgba(0,0,0,.05)}
+.progress ol{list-style:none;margin:0;padding:0}
+.progress li{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.6;
+  color:#a89a83;padding:4px 0}
+.progress li .no{flex:0 0 auto;width:20px;height:20px;margin-top:2px;border-radius:50%;
+  border:1px solid #ddcdb0;background:#fffdf7;color:#a89a83;font-size:11px;line-height:18px;text-align:center}
+.progress li .tx{flex:1;min-width:0}
+.progress li.now{color:#3a2c1c;font-weight:600}
+.progress li.now .no{background:var(--accent);border-color:var(--accent);color:#fff}
+.progress li.done{color:#4a6b3d}
+.progress li.done .no{background:var(--ok);border-color:var(--ok);color:#fff}
+.progress li.fail{color:var(--warn);font-weight:600}
+.progress li.fail .no{background:var(--warn);border-color:var(--warn);color:#fff}
+.progress.final{background:#eef3e6;border-color:#cfdcc0;border-left-color:var(--ok)}
+.progress.final.err{background:#fbeee9;border-color:#e6c8bd;border-left-color:var(--warn)}
 .list-tools{display:flex;gap:8px;margin-bottom:14px}
 .list-tools input{flex:2;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fffdf7}
 .list-tools select{flex:1;min-width:0;padding:11px 8px;border:1px solid var(--line);border-radius:9px;background:#fffdf7}
 .post-list{list-style:none;margin:0;padding:0}
-.post-list li{display:flex;align-items:center;gap:10px;padding:7px 2px;
+.post-list li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:7px 2px;
   border-bottom:1px solid rgba(222,210,188,.55)}
 .post-list li:last-child{border-bottom:0}
 .pinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;
@@ -177,6 +208,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
   </div>
 
   <div id="notice" class="notice hide" role="status" aria-live="polite"></div>
+  <div id="progress" class="progress hide" role="status" aria-live="polite"></div>
 
   <!-- 새 글 / 고치기 공용 편집기 -->
   <div id="editorWrap">
@@ -222,6 +254,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
           <button class="btn hide" id="cancelBtn" type="button">새 글 쓰기로</button>
           <button class="btn danger hide" id="deleteBtn" type="button">이 글 지우기</button>
         </div>
+        <div class="cbox-host" id="editConfirm"></div>
         <p class="status" id="status"></p>
       </div>
     </form>
@@ -231,7 +264,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
   <div id="listWrap" class="hide">
     <div class="card">
       <h2>올린 글 관리</h2>
-      <p class="hint">글마다 오른쪽에 <b>[수정]</b>·<b>[삭제]</b> 버튼이 있습니다. 제목을 눌러도 고칠 수 있습니다.</p>
+      <p class="hint">글마다 오른쪽에 <b>[수정]</b>·<b>[삭제]</b> 버튼이 있습니다. 제목을 눌러도 고칠 수 있습니다.<br>[삭제]를 누르면 그 줄 아래에서 한 번 더 묻고, 지우는 과정이 화면 위에 차례로 나타납니다.</p>
       <div class="list-tools">
         <input id="search" type="search" placeholder="제목으로 찾기" autocomplete="off">
         <select id="filterBoard"><option value="">모든 게시판</option></select>
@@ -380,6 +413,110 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
       .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
 
+  /* ── 삭제 진행 띠 · 그 자리 확인 상자 ─────────────────── */
+  const progEl=$('#progress');
+  function progressStart(title, first){
+    progEl.className='progress';
+    progEl.innerHTML='';
+    const head=document.createElement('div'); head.className='phead';
+    const tt=document.createElement('span'); tt.className='ptitle'; tt.textContent=title;
+    const cl=document.createElement('button'); cl.type='button'; cl.className='pclose'; cl.textContent='×';
+    cl.setAttribute('aria-label','진행 상태 닫기');
+    cl.onclick=()=>{ progEl.className='progress hide'; };
+    head.appendChild(tt); head.appendChild(cl);
+    const ol=document.createElement('ol');
+    progEl.appendChild(head); progEl.appendChild(ol);
+    const p={ol:ol, cur:null};
+    progressStep(p, first);
+    return p;
+  }
+  function progressStep(p, text){
+    progressDone(p);
+    const li=document.createElement('li'); li.className='now';
+    const no=document.createElement('span'); no.className='no';
+    no.textContent=String(p.ol.children.length+1);
+    const tx=document.createElement('span'); tx.className='tx'; tx.textContent=text;
+    li.appendChild(no); li.appendChild(tx); p.ol.appendChild(li);
+    p.cur=li;
+    return li;
+  }
+  function progressDone(p){
+    if(p && p.cur){ p.cur.className='done'; p.cur.querySelector('.no').textContent='✓'; p.cur=null; }
+  }
+  function progressResult(p, text, ok){
+    if(!p) return;
+    progressDone(p);
+    const li=document.createElement('li'); li.className=ok?'done final':'fail final';
+    const no=document.createElement('span'); no.className='no'; no.textContent=ok?'✓':'!';
+    const tx=document.createElement('span'); tx.className='tx'; tx.textContent=text;
+    li.appendChild(no); li.appendChild(tx); p.ol.appendChild(li);
+    progEl.className='progress final'+(ok?'':' err');
+  }
+
+  // 한 번에 하나만 열린다. 다른 글의 [삭제]를 누르면 앞의 확인상자는 조용히 닫힌다.
+  let confirmCloser=null;
+  function closeConfirm(){ const f=confirmCloser; confirmCloser=null; if(f) f(); }
+  function inlineConfirm(host, opts){
+    closeConfirm();
+    const box=document.createElement('div'); box.className='confirm-box'; box.setAttribute('role','group');
+    box.setAttribute('aria-label','삭제 확인');
+    const msg=document.createElement('p'); msg.className='cmsg'; msg.textContent=opts.message;
+    box.appendChild(msg);
+    if(opts.sub){ const sub=document.createElement('p'); sub.className='csub'; sub.textContent=opts.sub; box.appendChild(sub); }
+    const row=document.createElement('div'); row.className='cbtn';
+    const cancel=document.createElement('button'); cancel.type='button'; cancel.className='btn small'; cancel.textContent='취소';
+    const ok=document.createElement('button'); ok.type='button'; ok.className='btn small danger-solid'; ok.textContent='삭제 확인';
+    row.appendChild(cancel); row.appendChild(ok); box.appendChild(row);
+    host.appendChild(box);
+    const ui={ok:ok, cancel:cancel, box:box, close:closeBox, restore:restore};
+    function closeBox(){ box.remove(); document.removeEventListener('keydown', onKey);
+      if(confirmCloser===ui.close) confirmCloser=null; }
+    function restore(){ ok.disabled=false; cancel.disabled=false; ok.textContent='삭제 확인'; }
+    function onKey(e){
+      if(e.key==='Escape'){ e.preventDefault(); ui.close(); if(opts.onCancel) opts.onCancel(); return; }
+      if(e.key==='Enter'){
+        const tag=(e.target&&e.target.tagName)||'';
+        if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||e.target===ok||e.target===cancel) return;
+        e.preventDefault();
+        if(!ok.disabled) opts.onConfirm(ui);
+      }
+    }
+    document.addEventListener('keydown', onKey);
+    confirmCloser=()=>{ ui.close(); };
+    cancel.onclick=()=>{ ui.close(); if(opts.onCancel) opts.onCancel(); };
+    ok.onclick=()=>{ if(!ok.disabled) opts.onConfirm(ui); };
+    ok.focus();
+    return ui;
+  }
+
+  // 지우기 한 벌 — 확인을 받은 뒤 부른다. 단계가 하나씩 나타난다.
+  async function runDelete(key, no, title, images, onCommitted){
+    const p=progressStart('삭제 진행 상황', '1/2 글과 사진 파일을 지우는 중...');
+    try{ progEl.scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){}
+    const changes=[{path:'content/posts/'+key+'/'+no+'.json', content:null}];
+    (images||[]).forEach(im=>{
+      ['src','thumb'].forEach(f=>{
+        const v=im[f]||'';
+        if(v.indexOf('img/uploads/')===0) changes.push({path:v, content:null});
+      });
+    });
+    let sha;
+    try{
+      sha=await commitFiles(changes, '글 지움 — '+title);
+    }catch(err){
+      progressResult(p, '삭제하지 못했습니다: '+friendly(err), false);
+      return {ok:false, err:err};
+    }
+    progressStep(p, '2/2 삭제 완료! 홈페이지에 반영하는 중... (약 30초 소요)');
+    if(onCommitted) onCommitted(sha);
+    watchDeploy(sha, null, ok=>{
+      if(ok===true) progressResult(p, '삭제가 홈페이지에 완전히 반영되었습니다.', true);
+      else if(ok===false) progressResult(p, '삭제는 됐지만 홈페이지 반영에 문제가 있었습니다. 잠시 뒤 홈페이지를 새로 고쳐 확인해 주세요.', false);
+      else progressResult(p, '삭제는 끝났습니다. 홈페이지 반영은 보통 1분 안에 끝나니, 잠시 뒤 홈페이지를 새로 고쳐 확인해 주세요.', false);
+    });
+    return {ok:true, sha:sha};
+  }
+
   /* ── 잠금 풀기 ───────────────────────────────────────── */
   function showLock(msg){
     lock.classList.remove('hide'); app.classList.add('hide');
@@ -422,6 +559,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
   $('#tabList').addEventListener('click', ()=>{ switchTab('list'); loadList(); });
   function switchTab(which){
     const isNew=which==='new';
+    closeConfirm();
     $('#tabNew').classList.toggle('on',isNew);
     $('#tabList').classList.toggle('on',!isNew);
     $('#editorWrap').classList.toggle('hide',!isNew);
@@ -523,24 +661,26 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
       document.querySelector('input[name=pos][value=above]').checked=true;
     }
   });
-  $('#deleteBtn').addEventListener('click', async ()=>{
-    if(!editing) return;
-    if(!confirm('이 글을 정말 지울까요?\n지우면 홈페이지에서 사라집니다.')) return;
-    $('#deleteBtn').disabled=true; setStatus('지우는 중…');
-    try{
-      const changes=[{path:'content/posts/'+editing.key+'/'+editing.no+'.json', content:null}];
-      (editing.images||[]).forEach(im=>{
-        if((im.src||'').indexOf('img/uploads/')===0) changes.push({path:im.src, content:null});
-        if((im.thumb||'').indexOf('img/uploads/')===0) changes.push({path:im.thumb, content:null});
-      });
-      const sha=await commitFiles(changes, '글 지움 — '+editing.title);
-      resetEditor();
-      setStatus('<b>지웠습니다.</b> 약 30초 뒤 홈페이지에서 사라집니다. · <a href="'+HOME+'" target="_blank" rel="noopener">홈페이지 열기</a>');
-      loadList();
-      watchDeploy(sha);
-    }catch(err){
-      setStatus('지우지 못했습니다: '+friendly(err), 'err');
-    }finally{ $('#deleteBtn').disabled=false; }
+  $('#deleteBtn').addEventListener('click', ()=>{
+    if(!editing || $('#editConfirm').querySelector('.confirm-box')) return;
+    const target={key:editing.key, no:editing.no, title:editing.title, images:(editing.images||[]).slice()};
+    inlineConfirm($('#editConfirm'), {
+      message:'이 글을 정말 삭제할까요?',
+      sub:'「'+($('#title').value.trim()||target.title||'제목 없음')+'」 · 지우면 홈페이지에서 사라집니다.',
+      onConfirm: async ui=>{
+        ui.ok.textContent='삭제 중...'; ui.ok.disabled=true; ui.cancel.disabled=true;
+        $('#deleteBtn').disabled=true; setStatus('');
+        const res=await runDelete(target.key, target.no, target.title, target.images, ()=>{});
+        $('#deleteBtn').disabled=false;
+        if(res.ok){
+          ui.close();
+          resetEditor();
+          loadList();
+        }else{
+          ui.restore();
+        }
+      }
+    });
   });
 
   async function save(){
@@ -613,10 +753,9 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
     return err.message||'알 수 없는 문제가 생겼습니다.';
   }
 
-  // 배포가 끝났는지 살짝 지켜본다(최대 3분)
-  async function watchDeploy(sha, noteEl){
+  // 배포가 끝났는지 살짝 지켜본다(최대 3분). noteEl 이 없어도 onResult 로 결과를 알린다.
+  async function watchDeploy(sha, noteEl, onResult){
     const note=noteEl||$('#deployNote');
-    if(!note) return;
     for(let i=0;i<36;i++){
       await sleep(5000);
       try{
@@ -625,19 +764,21 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
         if(run){
           if(run.status==='completed'){
             const ok=run.conclusion==='success';
-            note.innerHTML=ok?' · <b>홈페이지에 반영되었습니다.</b>':' · 반영에 문제가 있었습니다(잠시 뒤 새로 고침해 보세요).';
-            if(ok && i>0) note.innerHTML=note.innerHTML;
+            if(note) note.innerHTML=ok?' · <b>홈페이지에 반영되었습니다.</b>':' · 반영에 문제가 있었습니다(잠시 뒤 새로 고침해 보세요).';
+            if(onResult) onResult(ok);
             return;
           }
-          note.textContent=' · 반영 중…';
+          if(note) note.textContent=' · 반영 중…';
         }
       }catch(e){ /* 조용히 넘어간다 */ }
     }
-    note.textContent=' · 반영은 보통 1분 안에 끝납니다.';
+    if(note) note.textContent=' · 반영은 보통 1분 안에 끝납니다.';
+    if(onResult) onResult(null);
   }
 
   /* ── 편집기 초기화 / 채우기 ───────────────────────────── */
   function resetEditor(){
+    closeConfirm();
     editing=null; picked=[]; keptImages=[];
     $('#editorTitle').textContent='새 글';
     $('#title').value=''; $('#body').value=''; $('#date').value=todayISO();
@@ -650,6 +791,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
     drawThumbs(); setStatus('');
   }
   function fillEditor(rec){
+    closeConfirm();
     editing={key:rec.key,no:rec.no,sha:rec.sha,hit:rec.hit,vote:rec.vote,files:rec.files||[],
              images:(rec.images||[]).slice(), date:rec.date};
     keptImages=(rec.images||[]).slice();
@@ -710,7 +852,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
       eb.onclick=()=>openPost(p);
       const db=document.createElement('button'); db.type='button'; db.className='mini del';
       db.textContent='삭제'; db.setAttribute('aria-label','삭제: '+p.t);
-      db.onclick=()=>deleteFromList(p, eb, db);
+      db.onclick=()=>deleteFromList(p, eb, db, li);
       act.appendChild(eb); act.appendChild(db);
 
       li.appendChild(info); li.appendChild(act); ul.appendChild(li);
@@ -718,34 +860,38 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
     $('#listNote').textContent=rows.length?('모두 '+rows.length+'편'+(rows.length>300?' · 위 300편만 보입니다':'')):'찾는 글이 없습니다.';
   }
 
-  // 목록에서 바로 지우기 — 글을 열지 않고 확인만 받고 지운다.
-  async function deleteFromList(p, eb, db){
-    if(!confirm('이 글을 정말 지울까요?\n지우면 홈페이지에서 사라집니다.')) return;
-    eb.disabled=true; db.disabled=true; db.textContent='지우는 중…';
-    showNotice('');
-    try{
-      // 지울 사진(첨부)까지 알려면 글 한 편을 먼저 받아 온다.
-      const r=await api('/contents/content/posts/'+p.k+'/'+p.n+'.json?ref='+BRANCH);
-      const rec=JSON.parse(b64utf8(r.content));
-      const changes=[{path:'content/posts/'+p.k+'/'+p.n+'.json', content:null}];
-      (rec.images||[]).forEach(im=>{
-        ['src','thumb'].forEach(f=>{
-          const v=im[f]||'';
-          if(v.indexOf('img/uploads/')===0) changes.push({path:v, content:null});
+  // 목록에서 바로 지우기 — 글을 열지 않고, 그 줄 아래에서 한 번 더 묻고 단계별로 진행을 보여 준다.
+  function deleteFromList(p, eb, db, li){
+    if(li.querySelector('.confirm-box')) return;
+    inlineConfirm(li, {
+      message:'이 글을 정말 삭제할까요?',
+      sub:'「'+p.t+'」 · 지우면 홈페이지에서 사라집니다.',
+      onConfirm: async ui=>{
+        ui.ok.textContent='삭제 중...'; ui.ok.disabled=true; ui.cancel.disabled=true;
+        eb.disabled=true; db.disabled=true;
+        showNotice('');
+        // 지울 사진(첨부)까지 알려면 글 한 편을 먼저 받아 온다. 글이 이미 없으면(404) 그대로 지운다.
+        let rec=null;
+        try{
+          const r=await api('/contents/content/posts/'+p.k+'/'+p.n+'.json?ref='+BRANCH);
+          rec=JSON.parse(b64utf8(r.content));
+        }catch(err){
+          if(err.status!==404){
+            const p0=progressStart('삭제 진행 상황', '1/2 글과 사진 파일을 지우는 중...');
+            progressResult(p0, '삭제하지 못했습니다: '+friendly(err), false);
+            ui.restore(); eb.disabled=false; db.disabled=false;
+            return;
+          }
+        }
+        const title=(rec&&rec.title)||p.t;
+        const res=await runDelete(p.k, p.n, title, (rec&&rec.images)||[], ()=>{
+          allPosts=allPosts.filter(x=>!(x.k===p.k && x.n===p.n));
+          if(editing && editing.key===p.k && editing.no===p.n) resetEditor();
+          renderList();
         });
-      });
-      const title=rec.title||p.t;
-      const sha=await commitFiles(changes, '글 지움 — '+title);
-      allPosts=allPosts.filter(x=>!(x.k===p.k && x.n===p.n));
-      if(editing && editing.key===p.k && editing.no===p.n) resetEditor();
-      renderList();
-      showNotice('<b>지웠습니다.</b> 「'+esc(title)+'」 · 약 30초 뒤 홈페이지에서 사라집니다.'+
-        '<span id="listDeployNote"> · 반영 확인 중…</span>');
-      watchDeploy(sha, $('#listDeployNote'));
-    }catch(err){
-      eb.disabled=false; db.disabled=false; db.textContent='삭제';
-      showNotice('지우지 못했습니다: '+esc(friendly(err)), 'err');
-    }
+        if(!res.ok){ ui.restore(); eb.disabled=false; db.disabled=false; }
+      }
+    });
   }
   $('#search').addEventListener('input',renderList);
   $('#filterBoard').addEventListener('change',renderList);
