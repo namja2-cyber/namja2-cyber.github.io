@@ -247,11 +247,19 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
     const headers={'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
     if(token) headers['Authorization']='Bearer '+token;
     if(opts.body) headers['Content-Type']='application/json';
-    let r;
-    try{
-      r=await fetch(API+path,{method:opts.method||'GET',headers,body:opts.body,cache:'no-store'});
-    }catch(e){
-      const err=new Error('연결하지 못했습니다 ('+e.message+')');
+    let r=null, netErr=null;
+    // 핸드폰 회선처럼 잠깐 끊기는 경우가 있어 두어 번 다시 보낸다.
+    for(let i=0;i<3;i++){
+      try{
+        r=await fetch(API+path,{method:opts.method||'GET',headers,body:opts.body,cache:'no-store'});
+        netErr=null; break;
+      }catch(e){
+        netErr=e; r=null;
+        await sleep(700*(i+1));
+      }
+    }
+    if(!r){
+      const err=new Error('연결하지 못했습니다 ('+((netErr&&netErr.message)||'알 수 없음')+')');
       err.network=true; err.path=path; throw err;
     }
     const text=await r.text();
@@ -678,12 +686,12 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
   if(location.search.indexOf('diag')>=0){
     (async function(){
       token=localStorage.getItem(KEY_STORE)||'';
-      const paths=['/repos/'+OWNER+'/'+REPO,'/branches/main','/git/ref/heads/main','/git/refs/heads/main',
-                   '/contents/content/posts/img?ref=main','/commits?per_page=1'];
+      const paths=['/repos/'+OWNER+'/'+REPO,'/branches/main','/git/ref/heads/main','/contents/content/posts/img?ref=main','/commits?per_page=1'];
       const out=[];
       for(const p of paths){
-        try{ await api(p); out.push(p+'  →  OK'); }
-        catch(e){ out.push(p+'  →  '+(e.status||'ERR')+' '+e.message); }
+        const t0=Date.now();
+        try{ await api(p); out.push(p+'  →  OK ('+(Date.now()-t0)+'ms)'); }
+        catch(e){ out.push(p+'  →  '+(e.status||'ERR')+' '+e.message+' ('+(Date.now()-t0)+'ms)'); }
       }
       document.body.innerHTML='<pre id="diag" style="white-space:pre-wrap;padding:20px;font-size:14px;line-height:1.8"></pre>';
       document.getElementById('diag').textContent=out.join('\n');
