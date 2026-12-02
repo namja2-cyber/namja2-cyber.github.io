@@ -102,6 +102,8 @@
     $('gb-pw').value = '';
     $('gb-message').value = '';
     $('gb-answer').value = '';
+    var cnt = $('gb-message-count');
+    if (cnt) cnt.textContent = '0 / 500';
     fetchQuiz();
   }
 
@@ -227,6 +229,7 @@
       var upd = function () { cnt.textContent = ta.value.length + ' / 500'; };
       ta.addEventListener('input', upd); upd();
     }
+    // 첫 화면에서는 남의 글의 비밀번호 칸을 감춘다 (hidden 속성이 CSS display 에 지지 않도록)
     fetchQuiz();
     fetchList(false);
   }

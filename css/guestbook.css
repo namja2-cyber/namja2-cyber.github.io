@@ -52,6 +52,7 @@
 .gb-text{margin:8px 0 0;font-family:var(--serif);font-size:15px;line-height:1.95;color:#3d3529;
   white-space:pre-wrap;word-break:break-word}
 .gb-del{margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gb-del[hidden]{display:none}
 .gb-del input{width:120px;padding:7px 9px;border:1px solid var(--line);border-radius:2px;background:#fffdf7;
   font-size:13.5px;font-family:var(--sans)}
 .gb-del button{border:1px solid #d9c6a6;background:#fffaf0;color:#4b4133;border-radius:999px;
