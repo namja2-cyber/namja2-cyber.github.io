@@ -1,0 +1,81 @@
+/* 생활의 단편 — 손님 인사(방명록) */
+.gb-wrap{max-width:760px;margin:0 auto;padding:0 24px 70px}
+.gb-head{max-width:760px;margin:0 auto;padding:58px 24px 26px}
+.gb-head .eyebrow{font-size:10px;letter-spacing:.3em;color:#b3a58c;margin:0}
+.gb-head h1{margin:12px 0 12px;font-family:var(--serif);font-size:38px;font-weight:700;letter-spacing:.04em;color:#332c24}
+.gb-head .desc{margin:0;font-size:14px;line-height:1.9;color:#5f5547}
+.gb-head .facts{margin:14px 0 0;font-size:12px;color:#7f7360;letter-spacing:.06em}
+
+.gb-form-card{background:#fbf7ee;border:1px solid var(--line);border-radius:3px;padding:26px 24px 24px;margin-bottom:44px;
+  box-shadow:0 12px 34px rgba(90,70,40,.05)}
+.gb-form-card h2{margin:0 0 4px;font-family:var(--serif);font-size:17px;font-weight:700;color:#332c24;letter-spacing:.03em}
+.gb-form-card .hint{margin:0 0 20px;font-size:12.5px;line-height:1.8;color:#7f7360}
+.gb-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gb-field{margin-bottom:15px}
+.gb-field label{display:block;font-size:12.5px;color:#6d6355;margin-bottom:6px;letter-spacing:.02em}
+.gb-field label .small{color:#a89a83;font-size:11.5px}
+.gb-field input[type=text],.gb-field input[type=password],.gb-field textarea{
+  width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:2px;background:#fffdf7;
+  font-family:var(--sans);font-size:15px;color:#2b261f;line-height:1.6}
+.gb-field textarea{font-family:var(--serif);min-height:120px;resize:vertical;line-height:1.9}
+.gb-field input:focus,.gb-field textarea:focus{outline:none;border-color:#bda98a;background:#fffefb}
+.gb-count{float:right;font-size:11.5px;color:#a89a83;font-variant-numeric:tabular-nums}
+.gb-quiz{border:1px dashed #d8c9ad;border-radius:2px;padding:13px 14px;background:#faf5e9;margin-bottom:16px}
+.gb-quiz .q{font-size:13.5px;color:#514839;margin:0 0 9px;font-family:var(--serif)}
+.gb-quiz .q b{font-weight:700;color:#332c24}
+.gb-quiz input{max-width:220px;padding:9px 11px;border:1px solid var(--line);border-radius:2px;background:#fffdf7;
+  font-family:var(--sans);font-size:14.5px}
+.gb-quiz .why{margin:8px 0 0;font-size:11.5px;color:#a1907a;line-height:1.7}
+.gb-hp{position:absolute !important;left:-9999px !important;width:1px;height:1px;overflow:hidden}
+.gb-note{margin:12px 0 0;font-size:11.5px;line-height:1.8;color:#9a8b74}
+.gb-submit{margin-top:6px;border:1px solid #6a5540;background:#5c4a33;color:#fdf7ea;border-radius:999px;
+  padding:12px 26px;font-size:14.5px;letter-spacing:.05em;cursor:pointer;font-family:var(--sans)}
+.gb-submit:hover{background:#4a3a26}
+.gb-submit:disabled{opacity:.5;cursor:default}
+.gb-msg{min-height:1.5em;margin:14px 0 0;font-size:13px;line-height:1.7;color:#7f7360}
+.gb-msg.ok{color:#4a6b3d}
+.gb-msg.err{color:#a33c2c}
+.gb-msg.ing{color:#8a7c63}
+
+.gb-list-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;
+  border-top:1px solid var(--line);padding-top:26px;margin:0 0 4px}
+.gb-list-head h2{margin:0;font-family:var(--serif);font-size:18px;font-weight:700;letter-spacing:.1em;color:#2f2a22}
+.gb-list-head .n{font-size:11.5px;color:#8d8069;letter-spacing:.05em}
+.gb-list{list-style:none;margin:0;padding:0}
+.gb-item{border-bottom:1px solid var(--line-soft);padding:20px 2px 18px}
+.gb-who{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.gb-who b{font-family:var(--serif);font-size:15.5px;font-weight:700;color:#332c24}
+.gb-when{font-size:11.5px;color:#a89a83;letter-spacing:.04em}
+.gb-del-open{margin-left:auto;border:0;background:transparent;color:#b3a48b;font-size:11.5px;
+  cursor:pointer;padding:2px 4px;font-family:var(--sans)}
+.gb-del-open:hover{color:#95643a}
+.gb-text{margin:8px 0 0;font-family:var(--serif);font-size:15px;line-height:1.95;color:#3d3529;
+  white-space:pre-wrap;word-break:break-word}
+.gb-del{margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gb-del input{width:120px;padding:7px 9px;border:1px solid var(--line);border-radius:2px;background:#fffdf7;
+  font-size:13.5px;font-family:var(--sans)}
+.gb-del button{border:1px solid #d9c6a6;background:#fffaf0;color:#4b4133;border-radius:999px;
+  padding:6px 13px;font-size:12.5px;cursor:pointer;font-family:var(--sans)}
+.gb-del button:hover{background:#f6ead3}
+.gb-del button:disabled{opacity:.5;cursor:default}
+.gb-del-msg{font-size:11.5px;color:#a33c2c}
+.gb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.gb-empty{margin:26px 0 0;padding:34px 20px;text-align:center;border:1px dashed #ddd0b8;border-radius:3px;
+  color:#9a8b74;font-family:var(--serif);font-size:14.5px;line-height:1.9}
+.gb-fail{list-style:none;padding:30px 4px;text-align:center;color:#a33c2c;font-size:13.5px}
+.gb-more-wrap{text-align:center;padding:26px 0 0}
+.gb-more{border:1px solid #cbb894;background:#fffaf0;color:#4b4133;border-radius:999px;padding:10px 22px;
+  font-size:13px;cursor:pointer;letter-spacing:.04em;font-family:var(--sans)}
+.gb-more:hover{background:#f6ead3}
+.gb-more:disabled{opacity:.5;cursor:default}
+.gb-end{margin:22px 0 0;text-align:center;font-size:11.5px;color:#a89a83;line-height:1.8}
+
+@media (max-width:600px){
+  .gb-head{padding:38px 18px 20px}
+  .gb-head h1{font-size:30px}
+  .gb-wrap{padding:0 18px 56px}
+  .gb-form-card{padding:20px 16px 20px;margin-bottom:36px}
+  .gb-row{grid-template-columns:1fr;gap:0}
+  .gb-submit{width:100%}
+  .gb-text{font-size:14.5px}
+}

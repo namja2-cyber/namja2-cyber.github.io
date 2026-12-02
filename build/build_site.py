@@ -68,8 +68,11 @@ def attr(s):
 
 NAV = [
     ('satnam3', '남자의 낙서'), ('satnam2', '남자의 요리'), ('gallery', '테마갤러리'),
-    ('satnam1', '자유게시판'), ('archive', '전체 글'), ('search', '찾기'),
+    ('satnam1', '자유게시판'), ('guestbook', '손님 인사'), ('archive', '전체 글'), ('search', '찾기'),
 ]
+
+# 손님 인사(방명록) 글을 받는 곳 — Cloudflare Worker
+GUESTBOOK_API = 'https://satnam-guestbook.satnam-live.workers.dev'
 
 def head(root, title, desc, extra='', og_image=None, canonical=None):
     ogimg = f"{BASE_URL}/{og_image.lstrip('/')}" if og_image else f"{BASE_URL}/images/og.jpg"
@@ -99,6 +102,8 @@ def header(root, active=None):
             href, on = f'{root}archive.html', active == 'archive'
         elif key == 'search':
             href, on = f'{root}search.html', active == 'search'
+        elif key == 'guestbook':
+            href, on = f'{root}guestbook.html', active == 'guestbook'
         else:
             href, on = f"{root}board/{BOARDS[key]['file']}.html", active == key
         if key in ('satnam3', 'satnam2'):
@@ -125,6 +130,7 @@ def footer(root):
     <a href="{root}archive.html">전체 글</a>
     <a href="{root}board/nakseo.html">남자의 낙서</a>
     <a href="{root}board/sajin.html">테마갤러리</a>
+    <a href="{root}guestbook.html">손님 인사</a>
     <a href="{root}search.html">찾기</a>
   </div>
   <div>2002년부터 이어 온 남자2의 기록 · 글과 사진은 남자2의 것입니다.</div>
@@ -423,6 +429,68 @@ search_body = """
 <script src="js/search.js"></script>
 """
 write('search.html', page('', '찾기 — 생활의 단편', '생활의 단편의 글을 제목과 본문으로 찾아봅니다.', search_body, active='search', canonical='search.html'))
+
+# ---------------------------------------------------------------- 손님 인사(방명록)
+guestbook_body = f"""
+<main>
+  <header class="gb-head">
+    <p class="eyebrow">GUESTBOOK</p>
+    <h1>손님 인사</h1>
+    <p class="desc">오다가 들른 분들이 인사 한 줄 남기고 가는 자리입니다.<br>회원가입도 로그인도 없이 이름과 짧은 비밀번호, 인사말만 적으시면 바로 올라갑니다.</p>
+    <p class="facts">한글 퀴즈로 광고 봇을 막고 있습니다</p>
+  </header>
+
+  <div class="gb-wrap">
+    <form class="gb-form-card" id="gb-form" novalidate>
+      <h2>인사 남기기</h2>
+      <p class="hint">비밀번호는 나중에 내 글을 지울 때만 씁니다. 다른 사람에게는 보이지 않습니다.</p>
+
+      <div class="gb-row">
+        <div class="gb-field">
+          <label for="gb-name">이름 (닉네임)</label>
+          <input id="gb-name" type="text" maxlength="20" autocomplete="nickname" placeholder="예: 지나가던 나그네">
+        </div>
+        <div class="gb-field">
+          <label for="gb-pw">비밀번호 <span class="small">(삭제용, 4자 이상)</span></label>
+          <input id="gb-pw" type="password" maxlength="20" autocomplete="new-password" placeholder="나만 아는 숫자 네 자리">
+        </div>
+      </div>
+
+      <div class="gb-field">
+        <label for="gb-message">인사말 <span class="gb-count" id="gb-message-count">0 / 500</span></label>
+        <textarea id="gb-message" maxlength="500" placeholder="잘 보고 갑니다. 이런 글 오래오래 써 주세요."></textarea>
+      </div>
+
+      <div class="gb-quiz">
+        <p class="q">한글 퀴즈 — <b id="gb-quiz-q">불러오는 중…</b></p>
+        <label class="gb-sr" for="gb-answer">퀴즈 답</label>
+        <input id="gb-answer" type="text" maxlength="20" autocomplete="off" placeholder="답을 적어 주세요">
+        <p class="why">광고 봇을 막기 위한 쉬운 질문입니다. 띄어쓰기 없이 적어도 됩니다.</p>
+      </div>
+
+      <div class="gb-hp" aria-hidden="true">
+        <label>website<input id="gb-website" type="text" tabindex="-1" autocomplete="off"></label>
+      </div>
+
+      <button class="gb-submit" id="gb-submit" type="submit">인사 남기기</button>
+      <p class="gb-msg" id="gb-msg" aria-live="polite"></p>
+      <p class="gb-note">남겨 주신 인사는 바로 이 자리에 올라갑니다. 광고·욕설·링크가 들어간 글은 올라가지 않습니다.<br>도배를 막기 위해 같은 곳에서 짧은 시간에 여러 번 남기시면 잠시 기다리셔야 합니다.</p>
+    </form>
+
+    <div class="gb-list-head"><h2>남겨 주신 인사</h2><span class="n" id="gb-count"></span></div>
+    <ul class="gb-list" id="gb-list"></ul>
+    <p class="gb-empty" id="gb-empty" hidden>아직 남겨 주신 인사가 없습니다. 첫 인사를 남겨 보세요.</p>
+    <div class="gb-more-wrap"><button class="gb-more" id="gb-more" type="button" hidden>인사 더 보기</button></div>
+    <p class="gb-end">지우고 싶은 내 글은 글 옆의 '지우기'를 눌러 비밀번호를 넣으시면 됩니다.</p>
+  </div>
+</main>
+<script>window.GB_API = "{GUESTBOOK_API}";</script>
+<script src="js/guestbook.js"></script>
+"""
+write('guestbook.html', page('', '손님 인사 — 생활의 단편',
+    '생활의 단편에 들른 손님들이 로그인 없이 이름과 인사말을 남기는 방명록입니다.',
+    guestbook_body, active='guestbook', canonical='guestbook.html',
+    extra_head='<link rel="stylesheet" href="css/guestbook.css">'))
 
 # ---------------------------------------------------------------- 소개
 about_body = f"""
