@@ -251,7 +251,8 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
     // 핸드폰 회선처럼 잠깐 끊기는 경우가 있어 두어 번 다시 보낸다.
     // 주의: cache:'no-store' 를 쓰면 브라우저가 Cache-Control·Pragma 헤더를 붙여
     //       GitHub 의 CORS 허용 목록에 없어 요청이 막힌다. 그래서 GET 에만 시간표를 붙여 새로 받는다.
-    let url=API+path, method=opts.method||'GET';
+    const fullPath=path.startsWith('/repos/')?path:('/repos/'+OWNER+'/'+REPO+path);
+    let url=API+fullPath, method=opts.method||'GET';
     if(method==='GET') url += (url.indexOf('?')>=0?'&':'?')+'t='+Date.now();
     for(let i=0;i<3;i++){
       try{
