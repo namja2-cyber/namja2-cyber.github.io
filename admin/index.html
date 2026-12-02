@@ -249,9 +249,13 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
     if(opts.body) headers['Content-Type']='application/json';
     let r=null, netErr=null;
     // 핸드폰 회선처럼 잠깐 끊기는 경우가 있어 두어 번 다시 보낸다.
+    // 주의: cache:'no-store' 를 쓰면 브라우저가 Cache-Control·Pragma 헤더를 붙여
+    //       GitHub 의 CORS 허용 목록에 없어 요청이 막힌다. 그래서 GET 에만 시간표를 붙여 새로 받는다.
+    let url=API+path, method=opts.method||'GET';
+    if(method==='GET') url += (url.indexOf('?')>=0?'&':'?')+'t='+Date.now();
     for(let i=0;i<3;i++){
       try{
-        r=await fetch(API+path,{method:opts.method||'GET',headers,body:opts.body,cache:'no-store'});
+        r=await fetch(url,{method,headers,body:opts.body});
         netErr=null; break;
       }catch(e){
         netErr=e; r=null;
@@ -680,7 +684,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 
   /* ── 시작 ─────────────────────────────────────────── */
   // 살펴보기용(글쓰기에 쓰이지 않음)
-  window.__satnam={textToHtml,htmlToText,api,version:'1.0'};
+  window.__satnam={textToHtml,htmlToText,api,b64,utf8b64,b64utf8,version:'1.1'};
 
   // 연결 상태 살펴보기: /admin/?diag=1
   if(location.search.indexOf('diag')>=0){
@@ -706,11 +710,17 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
       await checkKey();
       showApp();
     }catch(err){
-      token='';
-      localStorage.removeItem(KEY_STORE);
-      showLock(err.status===403
-        ? '이 열쇠로는 글을 쓸 수 없습니다. 새 열쇠를 넣어 주세요.'
-        : '열쇠가 만료되었습니다. 새 열쇠를 넣어 주세요.');
+      if(err.status===401||err.status===403){
+        token='';
+        localStorage.removeItem(KEY_STORE);
+        showLock(err.status===403
+          ? '이 열쇠로는 글을 쓸 수 없습니다. 새 열쇠를 넣어 주세요.'
+          : '열쇠가 만료되었습니다. 새 열쇠를 넣어 주세요.');
+      }else{
+        // 잠깐 연결이 안 된 것뿐이면 열쇠를 지우지 않는다.
+        showLock('연결이 잠깐 끊겼습니다. 「열기」를 다시 눌러 주세요.');
+        $('#key').value=saved;
+      }
     }
   })();
 })();
