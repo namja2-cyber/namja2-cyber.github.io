@@ -1,0 +1,20 @@
+{
+ "key": "gallery",
+ "no": 110,
+ "title": "단풍 사이로 보이는 불일.",
+ "date": "2005-11-04 18:26",
+ "author": "namja2",
+ "hit": 170,
+ "vote": 0,
+ "body": "<p>바람소리..<br>\n물소리...<br>\n새소리..<br>\n바람에 부딪히는 나무잎소리..</p>\n<p>또 무슨 소리가 있었더라..</p>",
+ "plain": "바람소리..\n물소리...\n새소리..\n바람에 부딪히는 나무잎소리..\n\n또 무슨 소리가 있었더라..",
+ "images": [
+  {
+   "name": "DSC_8098.jpg",
+   "src": "img/gallery/DSC_8098.jpg",
+   "thumb": "img/thumb/gallery/DSC_8098.jpg"
+  }
+ ],
+ "files": [],
+ "position": "above"
+}

@@ -1,0 +1,20 @@
+{
+ "key": "gallery",
+ "no": 38,
+ "title": "최참판댁..4",
+ "date": "2003-12-12 08:15",
+ "author": "namja2",
+ "hit": 211,
+ "vote": 0,
+ "body": "<p>이리 오너라~ --;;</p>",
+ "plain": "이리 오너라~ --;;",
+ "images": [
+  {
+   "name": "chl5.JPG",
+   "src": "img/gallery/chl5.JPG",
+   "thumb": "img/thumb/gallery/chl5.jpg"
+  }
+ ],
+ "files": [],
+ "position": "above"
+}

@@ -1,0 +1,20 @@
+{
+ "key": "gallery",
+ "no": 34,
+ "title": "최참판댁..2",
+ "date": "2003-12-12 08:08",
+ "author": "namja2",
+ "hit": 161,
+ "vote": 0,
+ "body": "<p>아내는 이 사진을 보고 달력의 영향을 받았다나요? --;;;</p>",
+ "plain": "아내는 이 사진을 보고 달력의 영향을 받았다나요? --;;;",
+ "images": [
+  {
+   "name": "chl2.JPG",
+   "src": "img/gallery/chl2.JPG",
+   "thumb": "img/thumb/gallery/chl2.jpg"
+  }
+ ],
+ "files": [],
+ "position": "above"
+}

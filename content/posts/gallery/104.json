@@ -1,0 +1,20 @@
+{
+ "key": "gallery",
+ "no": 104,
+ "title": "외출..4",
+ "date": "2005-06-23 11:21",
+ "author": "namja2",
+ "hit": 169,
+ "vote": 0,
+ "body": "<p>뭐야! 삐진거야? 그런거야??</p>",
+ "plain": "뭐야! 삐진거야? 그런거야??",
+ "images": [
+  {
+   "name": "DSC_5697.jpg",
+   "src": "img/gallery/DSC_5697.jpg",
+   "thumb": "img/thumb/gallery/DSC_5697.jpg"
+  }
+ ],
+ "files": [],
+ "position": "above"
+}

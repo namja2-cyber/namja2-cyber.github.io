@@ -1,0 +1,20 @@
+{
+ "key": "gallery",
+ "no": 99,
+ "title": "초등색, 한결",
+ "date": "2005-03-07 12:51",
+ "author": "namja2",
+ "hit": 285,
+ "vote": 0,
+ "body": "<p>한결이가 드디어 초등생이 되고 자투는 학부형이 되었구만요^^;;;</p>",
+ "plain": "한결이가 드디어 초등생이 되고 자투는 학부형이 되었구만요^^;;;",
+ "images": [
+  {
+   "name": "DSC_5161.jpg",
+   "src": "img/gallery/DSC_5161.jpg",
+   "thumb": "img/thumb/gallery/DSC_5161.jpg"
+  }
+ ],
+ "files": [],
+ "position": "above"
+}

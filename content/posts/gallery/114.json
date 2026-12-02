@@ -1,0 +1,20 @@
+{
+ "key": "gallery",
+ "no": 114,
+ "title": "송림에서....",
+ "date": "2006-09-28 22:15",
+ "author": "namja2",
+ "hit": 182,
+ "vote": 0,
+ "body": "<p>진짜 오랫만의 사진 업뎃 이당--;;</p>",
+ "plain": "진짜 오랫만의 사진 업뎃 이당--;;",
+ "images": [
+  {
+   "name": "KIMDSC_0194.JPG",
+   "src": "img/gallery/KIMDSC_0194.JPG",
+   "thumb": "img/thumb/gallery/KIMDSC_0194.jpg"
+  }
+ ],
+ "files": [],
+ "position": "above"
+}

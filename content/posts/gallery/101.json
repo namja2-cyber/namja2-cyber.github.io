@@ -1,0 +1,20 @@
+{
+ "key": "gallery",
+ "no": 101,
+ "title": "외출..1",
+ "date": "2005-06-23 11:16",
+ "author": "namja2",
+ "hit": 176,
+ "vote": 0,
+ "body": "<p>아이들은 덥지도 않은가 보다..<br>\n몹시 더운 날인데 지칠줄 모르고 공놀이에<br>\n열중이다.</p>",
+ "plain": "아이들은 덥지도 않은가 보다..\n몹시 더운 날인데 지칠줄 모르고 공놀이에\n열중이다.",
+ "images": [
+  {
+   "name": "DSC_5651.jpg",
+   "src": "img/gallery/DSC_5651.jpg",
+   "thumb": "img/thumb/gallery/DSC_5651.jpg"
+  }
+ ],
+ "files": [],
+ "position": "above"
+}

@@ -1,0 +1,20 @@
+{
+ "key": "gallery",
+ "no": 76,
+ "title": "섬진강.",
+ "date": "2004-09-03 19:27",
+ "author": "namja2",
+ "hit": 183,
+ "vote": 0,
+ "body": "<p>언제나 처럼<br>\n낮고, 느리게 흐르는..</p>",
+ "plain": "언제나 처럼\n낮고, 느리게 흐르는..",
+ "images": [
+  {
+   "name": "DSC_1173.JPG",
+   "src": "img/gallery/DSC_1173.JPG",
+   "thumb": "img/thumb/gallery/DSC_1173.jpg"
+  }
+ ],
+ "files": [],
+ "position": "above"
+}

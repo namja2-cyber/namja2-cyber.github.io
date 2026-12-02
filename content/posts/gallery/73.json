@@ -1,0 +1,20 @@
+{
+ "key": "gallery",
+ "no": 73,
+ "title": "그냥..",
+ "date": "2004-08-31 16:10",
+ "author": "namja2",
+ "hit": 148,
+ "vote": 0,
+ "body": "<p>별 의미없이 찍어 본 테스트 샷 입니다~ ^^;</p>",
+ "plain": "별 의미없이 찍어 본 테스트 샷 입니다~ ^^;",
+ "images": [
+  {
+   "name": "DSC_0784.jpg",
+   "src": "img/gallery/DSC_0784.jpg",
+   "thumb": "img/thumb/gallery/DSC_0784.jpg"
+  }
+ ],
+ "files": [],
+ "position": "above"
+}

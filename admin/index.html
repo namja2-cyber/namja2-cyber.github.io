@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>관리자 — 생활의 단편</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/fonts.css">
+<style>
+:root{
+  --paper:#f6f0e3; --paper2:#fbf7ee; --ink:#26211b; --soft:#403a31; --muted:#6d6355;
+  --faint:#8b8070; --line:#ded2bc; --accent:#95643a; --warn:#a33c2c; --ok:#4a6b3d;
+  --serif:"Gowun Batang","Noto Serif KR","Nanum Myeongjo",AppleMyungjo,"바탕",Batang,serif;
+  --sans:"Gowun Dodum","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;
+  --brush:"Nanum Brush Script","Nanum Pen Script",var(--serif);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.7;
+  background:#f4ecdb;background-image:linear-gradient(180deg,#faf5e9 0%,#f0e6d2 100%);
+  -webkit-font-smoothing:antialiased;min-height:100vh
+}
+a{color:var(--accent);text-decoration:none}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+.hide{display:none !important}
+
+/* ---------- 잠금 화면 ---------- */
+#lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.lock-card{width:100%;max-width:400px;background:var(--paper2);border:1px solid var(--line);
+  border-radius:14px;padding:34px 26px 28px;box-shadow:0 18px 48px rgba(90,70,40,.10);text-align:center}
+.lock-card .brush{font-family:var(--brush);font-size:30px;color:#2b241d;line-height:1.2}
+.lock-card .sub{font-size:11px;letter-spacing:.24em;color:#a89a83;margin:8px 0 26px}
+.lock-card label{display:block;text-align:left;font-size:12.5px;color:var(--muted);margin:0 0 7px}
+.lock-card input[type=password],.lock-card input[type=text]{width:100%;padding:14px 14px;border:1px solid var(--line);
+  border-radius:9px;background:#fffdf7;font-size:15px;letter-spacing:.02em}
+.lock-card .note{font-size:12.5px;color:var(--faint);line-height:1.75;margin:14px 0 0;text-align:left}
+.btn{border:1px solid #cbb894;background:#fffaf0;color:#4b4133;border-radius:999px;padding:12px 22px;
+  font-size:14.5px;cursor:pointer;transition:.15s}
+.btn:hover{background:#f6ead3}
+.btn.primary{background:#5c4a33;border-color:#5c4a33;color:#fdf7ea}
+.btn.primary:hover{background:#4a3a26}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.wide{width:100%;margin-top:18px;padding:15px 22px;font-size:16px;letter-spacing:.04em}
+.btn.small{padding:8px 14px;font-size:13px}
+.btn.danger{color:var(--warn);border-color:#dcc0b6}
+.btn.danger:hover{background:#fbeee9}
+.msg{font-size:13.5px;line-height:1.6;margin:12px 0 0;min-height:1.4em}
+.msg.err{color:var(--warn)}
+.msg.ok{color:var(--ok)}
+
+/* ---------- 관리 화면 ---------- */
+#app{max-width:860px;margin:0 auto;padding:0 16px 80px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 4px 12px;
+  border-bottom:1px solid var(--line)}
+.topbar .who{display:flex;flex-direction:column}
+.topbar .who b{font-family:var(--brush);font-weight:400;font-size:24px;line-height:1.15}
+.topbar .who small{font-size:11px;color:#a89a83;letter-spacing:.08em}
+.topbar .tools{display:flex;gap:8px;align-items:center}
+.tabs{display:flex;gap:6px;margin:16px 0 20px;background:#efe4cf;border:1px solid var(--line);
+  border-radius:12px;padding:5px}
+.tabs button{flex:1;border:0;background:transparent;padding:12px 10px;border-radius:9px;font-size:15px;
+  color:#6a5e4c;cursor:pointer}
+.tabs button.on{background:#fffaf1;color:#3a3025;box-shadow:0 2px 8px rgba(90,70,40,.08);font-weight:600}
+.card{background:var(--paper2);border:1px solid var(--line);border-radius:14px;padding:20px 18px;margin-bottom:16px}
+.card h2{font-family:var(--serif);font-size:17px;font-weight:400;margin:0 0 4px;color:#3a3025}
+.card .hint{font-size:12.5px;color:var(--faint);margin:0 0 16px;line-height:1.7}
+.field{margin-bottom:16px}
+.field > label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;letter-spacing:.02em}
+.field input[type=text],.field input[type=date],.field select,.field textarea{
+  width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:9px;background:#fffdf7}
+.field textarea{font-family:var(--serif);font-size:15.5px;line-height:2;resize:vertical;min-height:260px}
+.field .row{display:flex;gap:10px}
+.field .row > *{flex:1;min-width:0}
+.radios{display:flex;gap:8px;flex-wrap:wrap}
+.radios label{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;
+  padding:9px 15px;font-size:13.5px;background:#fffdf7;cursor:pointer}
+.radios input{accent-color:#7a5f3c}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.thumb{position:relative;width:96px;height:96px;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:#eee}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .n{position:absolute;left:5px;top:5px;background:rgba(38,33,27,.72);color:#fff;font-size:11px;
+  border-radius:999px;padding:1px 7px}
+.thumb .x{position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;border:0;
+  background:rgba(38,33,27,.72);color:#fff;font-size:13px;line-height:1;cursor:pointer}
+.pick{display:inline-flex;align-items:center;gap:9px;border:1px dashed #cbb894;border-radius:9px;
+  padding:11px 16px;font-size:14px;background:#fffdf7;cursor:pointer;color:#6a5e4c}
+.pick input{display:none}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.actions .btn.primary{min-width:150px}
+.status{font-size:13.5px;line-height:1.7;color:var(--muted);margin-top:12px}
+.status b{color:var(--ok)}
+.status a{word-break:break-all}
+.list-tools{display:flex;gap:8px;margin-bottom:14px}
+.list-tools input{flex:2;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fffdf7}
+.list-tools select{flex:1;min-width:0;padding:11px 8px;border:1px solid var(--line);border-radius:9px;background:#fffdf7}
+.post-list{list-style:none;margin:0;padding:0}
+.post-list li{border-bottom:1px solid var(--line-soft, rgba(222,210,188,.55))}
+.post-list li:last-child{border-bottom:0}
+.post-list button{width:100%;text-align:left;background:transparent;border:0;padding:13px 4px;cursor:pointer;
+  display:flex;gap:10px;align-items:baseline}
+.post-list button:hover{background:#f7eeda}
+.post-list .d{font-size:12px;color:var(--faint);white-space:nowrap;min-width:78px}
+.post-list .t{font-family:var(--serif);font-size:15px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.post-list .b{font-size:11.5px;color:#a99b83;white-space:nowrap}
+.list-note{font-size:12.5px;color:var(--faint);padding:10px 4px}
+.edit-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.edit-head .tag{font-size:12px;color:var(--accent);border:1px solid #d9c6a6;border-radius:999px;padding:3px 10px}
+.foot-note{text-align:center;font-size:11.5px;color:#a89a83;margin-top:26px;line-height:1.8}
+@media (max-width:520px){
+  #app{padding:0 12px 70px}
+  .card{padding:16px 14px;border-radius:12px}
+  .field textarea{min-height:220px}
+  .topbar .who b{font-size:21px}
+  .post-list .b{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ───────────── 열쇠 넣는 자리 ───────────── -->
+<section id="lock">
+  <div class="lock-card">
+    <div class="brush">생활의 단편</div>
+    <div class="sub">관리자 글쓰기</div>
+    <form id="lockForm" autocomplete="on">
+      <label for="key">관리자 열쇠</label>
+      <input id="key" type="password" name="password" autocomplete="current-password"
+             placeholder="열쇠를 붙여 넣으세요" spellcheck="false" autocapitalize="off">
+      <p class="note">한 번만 넣으면 이 폰·컴퓨터에서는 다음부터 바로 열립니다.<br>
+      열쇠는 형님만 아는 암호 같은 것이니, 남에게 보여 주지 마세요.</p>
+      <button class="btn primary wide" id="lockBtn" type="submit">열기</button>
+      <p class="msg err" id="lockMsg"></p>
+    </form>
+    <p class="foot-note"><a href="../index.html">← 홈페이지로</a></p>
+  </div>
+</section>
+
+<!-- ───────────── 글쓰기 화면 ───────────── -->
+<div id="app" class="hide">
+  <div class="topbar">
+    <div class="who"><b>생활의 단편</b><small>관리자 글쓰기</small></div>
+    <div class="tools">
+      <a class="btn small" href="../index.html" target="_blank" rel="noopener">홈페이지</a>
+      <button class="btn small" id="logoutBtn" type="button">잠그기</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button id="tabNew" type="button" class="on">새 글 쓰기</button>
+    <button id="tabList" type="button">글 고치기</button>
+  </div>
+
+  <!-- 새 글 / 고치기 공용 편집기 -->
+  <div id="editorWrap">
+    <form id="editor">
+      <div class="card">
+        <div class="edit-head">
+          <h2 id="editorTitle">새 글</h2>
+          <span class="tag hide" id="editTag"></span>
+        </div>
+        <div class="field">
+          <label for="board">게시판</label>
+          <select id="board"></select>
+        </div>
+        <div class="field">
+          <label for="title">제목</label>
+          <input id="title" type="text" placeholder="제목을 적어 주세요" maxlength="120">
+        </div>
+        <div class="field">
+          <label for="date">날짜</label>
+          <input id="date" type="date">
+        </div>
+        <div class="field">
+          <label for="body">본문</label>
+          <textarea id="body" placeholder="여기에 글을 쓰세요. 엔터로 줄을 바꾸면 그대로 문단이 됩니다."></textarea>
+          <p class="hint" style="margin:8px 0 0">엔터로 줄을 바꾼 그대로 문단이 됩니다. 빈 줄은 그냥 넘어갑니다.</p>
+        </div>
+        <div class="field">
+          <label>사진</label>
+          <label class="pick" for="photos">＋ 사진 고르기 <span style="font-size:12px;color:#a89a83">(여러 장 한꺼번에)</span></label>
+          <input id="photos" type="file" accept="image/*" multiple>
+          <div class="thumbs" id="thumbs"></div>
+          <p class="hint" style="margin:8px 0 0">고른 순서대로 실립니다. 폰에서 고른 큰 사진은 긴 변 1,600px로 줄여 올립니다.</p>
+        </div>
+        <div class="field">
+          <label>사진 놓을 자리</label>
+          <div class="radios">
+            <label><input type="radio" name="pos" value="below" checked> 본문 아래</label>
+            <label><input type="radio" name="pos" value="above"> 본문 위</label>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="publishBtn" type="submit">발행</button>
+          <button class="btn hide" id="cancelBtn" type="button">새 글 쓰기로</button>
+          <button class="btn danger hide" id="deleteBtn" type="button">이 글 지우기</button>
+        </div>
+        <p class="status" id="status"></p>
+      </div>
+    </form>
+  </div>
+
+  <!-- 글 고치기 목록 -->
+  <div id="listWrap" class="hide">
+    <div class="card">
+      <h2>내 글 찾기</h2>
+      <p class="hint">제목의 낱말이나 게시판으로 찾아, 골라서 고치거나 지울 수 있습니다.</p>
+      <div class="list-tools">
+        <input id="search" type="search" placeholder="제목으로 찾기" autocomplete="off">
+        <select id="filterBoard"><option value="">모든 게시판</option></select>
+      </div>
+      <ul class="post-list" id="postList"></ul>
+      <div class="list-note" id="listNote">불러오는 중…</div>
+      <div style="margin-top:14px"><button class="btn small" id="reloadList" type="button">목록 새로 고치기</button></div>
+    </div>
+  </div>
+
+  <p class="foot-note">이 화면은 홈페이지 어디에도 나오지 않습니다.<br>주소를 아는 사람만 열 수 있고, 열쇠가 없으면 아무것도 바꿀 수 없습니다.</p>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const OWNER='namja2-cyber', REPO='namja2-cyber.github.io', BRANCH='main', API='https://api.github.com';
+  const HOME='https://namja2-cyber.github.io/';
+  const KEY_STORE='satnam_admin_key';
+  const BOARDS=[
+    ['satnam3','남자의 낙서'],['satnam2','남자의 요리'],['gallery','테마갤러리'],['satnam1','자유게시판'],
+    ['notice','보물창고'],['satnam4','즐거운 세상'],['img','이미지 창고'],['scratch','쓰다 만 낙서']
+  ];
+  const BNAME={}; BOARDS.forEach(b=>BNAME[b[0]]=b[1]);
+
+  const $=s=>document.querySelector(s);
+  const lock=$('#lock'), app=$('#app'), lockMsg=$('#lockMsg'), statusEl=$('#status');
+
+  let token='';
+  let editing=null;          // {key,no,sha,hit,vote,files,images}
+  let picked=[];             // 새로 고른 File[]
+  let keptImages=[];         // 고치는 글에 이미 있던 사진
+  let allPosts=[];
+
+  /* ── GitHub ─────────────────────────────────────────── */
+  async function api(path, opts){
+    opts=opts||{};
+    const headers={'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+    if(token) headers['Authorization']='Bearer '+token;
+    if(opts.body) headers['Content-Type']='application/json';
+    const r=await fetch(API+path,{method:opts.method||'GET',headers,body:opts.body,cache:'no-store'});
+    const text=await r.text();
+    let data=null; try{data=text?JSON.parse(text):null}catch(e){data=null}
+    if(!r.ok){
+      const msg=(data&&data.message)||('HTTP '+r.status);
+      const err=new Error(msg+' ('+r.status+')'); err.status=r.status; err.data=data; throw err;
+    }
+    return data;
+  }
+  function b64(bytes){
+    let s=''; const chunk=0x8000;
+    for(let i=0;i<bytes.length;i+=chunk) s+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));
+    return btoa(s);
+  }
+  function utf8b64(str){ return b64(new TextEncoder().encode(str)); }
+  function b64utf8(b){ const bin=atob(b.replace(/\n/g,'')); const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i); return new TextDecoder().decode(bytes); }
+
+  // 지금 token 으로 이 저장소에 글을 쓸 수 있는지 확인한다.
+  async function checkKey(){
+    const repo=await api('/repos/'+OWNER+'/'+REPO);
+    if(!(repo && repo.permissions && repo.permissions.push)){
+      const e=new Error('이 열쇠에는 글을 쓸 권한이 없습니다.'); e.status=403; throw e;
+    }
+    return true;
+  }
+
+  // 여러 파일을 한 번에 커밋한다. content: 문자열 또는 Uint8Array, null이면 삭제
+  async function commitFiles(changes, message){
+    for(let attempt=0; attempt<2; attempt++){
+      try{
+        const ref=await api('/git/ref/heads/'+BRANCH);
+        const headSha=ref.object.sha;
+        const head=await api('/git/commits/'+headSha);
+        const tree=[];
+        for(const ch of changes){
+          if(ch.content===null){ tree.push({path:ch.path,mode:'100644',type:'blob',sha:null}); continue; }
+          const content=(typeof ch.content==='string')?utf8b64(ch.content):b64(ch.content);
+          const blob=await api('/git/blobs',{method:'POST',body:JSON.stringify({content,encoding:'base64'})});
+          tree.push({path:ch.path,mode:'100644',type:'blob',sha:blob.sha});
+        }
+        const newTree=await api('/git/trees',{method:'POST',body:JSON.stringify({base_tree:head.tree.sha,tree})});
+        const commit=await api('/git/commits',{method:'POST',body:JSON.stringify({message,tree:newTree.sha,parents:[headSha]})});
+        await api('/git/refs/heads/'+BRANCH,{method:'PATCH',body:JSON.stringify({sha:commit.sha,force:false})});
+        return commit.sha;
+      }catch(e){
+        if(attempt===0 && (e.status===409||e.status===422)){ await sleep(900); continue; }
+        throw e;
+      }
+    }
+  }
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+  /* ── 글 ↔ 화면 ───────────────────────────────────────── */
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function nowHM(){ const d=new Date(); return pad(d.getHours())+':'+pad(d.getMinutes()); }
+
+  function textToHtml(t){
+    return t.replace(/\r\n/g,'\n').split('\n')
+      .map(s=>s.trim()).filter(Boolean)
+      .map(s=>'<p>'+s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')+'</p>')
+      .join('\n');
+  }
+  function htmlToText(h){
+    let s=(h||'').replace(/\r\n/g,'\n')
+      .replace(/<br\s*\/?>/gi,'\n')
+      .replace(/<\/(p|div|h[1-6]|li|blockquote)>/gi,'\n\n')
+      .replace(/<[^>]+>/g,'');
+    const ta=document.createElement('textarea'); ta.innerHTML=s; s=ta.value;
+    return s.replace(/\n{3,}/g,'\n\n').trim();
+  }
+
+  function setStatus(html, cls){
+    statusEl.className='status'+(cls?' '+cls:'');
+    statusEl.innerHTML=html||'';
+  }
+
+  /* ── 잠금 풀기 ───────────────────────────────────────── */
+  function showLock(msg){
+    lock.classList.remove('hide'); app.classList.add('hide');
+    lockMsg.textContent=msg||'';
+    lockMsg.classList.toggle('err',!!msg);
+    setTimeout(()=>{ const el=$('#key'); if(el && !msg) el.focus(); },80);
+  }
+  function showApp(){
+    lock.classList.add('hide'); app.classList.remove('hide');
+    buildBoardSelects();
+    if(!$('#date').value) $('#date').value=todayISO();
+    loadList();
+  }
+  $('#lockForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const k=$('#key').value.trim();
+    if(!k){ lockMsg.textContent='열쇠를 넣어 주세요.'; return; }
+    $('#lockBtn').disabled=true; lockMsg.textContent='확인하는 중…'; lockMsg.classList.remove('err');
+    try{
+      token=k;
+      await checkKey();
+      localStorage.setItem(KEY_STORE,k);
+      $('#key').value='';
+      showApp();
+    }catch(err){
+      token='';
+      lockMsg.classList.add('err');
+      lockMsg.textContent=(err.status===401)
+        ? '열쇠가 맞지 않습니다. 다시 확인해 주세요.'
+        : (err.status===403 ? '이 열쇠로는 글을 쓸 수 없습니다. 권한을 확인해 주세요.' : '확인하지 못했습니다: '+err.message);
+    }finally{ $('#lockBtn').disabled=false; }
+  });
+  $('#logoutBtn').addEventListener('click', ()=>{
+    localStorage.removeItem(KEY_STORE); token=''; editing=null;
+    showLock('잠갔습니다. 다시 쓰시려면 열쇠를 넣어 주세요.');
+  });
+
+  /* ── 탭 ───────────────────────────────────────────── */
+  $('#tabNew').addEventListener('click', ()=>{ resetEditor(); switchTab('new'); });
+  $('#tabList').addEventListener('click', ()=>{ switchTab('list'); loadList(); });
+  function switchTab(which){
+    const isNew=which==='new';
+    $('#tabNew').classList.toggle('on',isNew);
+    $('#tabList').classList.toggle('on',!isNew);
+    $('#editorWrap').classList.toggle('hide',!isNew);
+    $('#listWrap').classList.toggle('hide',isNew);
+  }
+
+  /* ── 게시판 고르기 ──────────────────────────────────── */
+  function buildBoardSelects(){
+    const bs=$('#board'), fb=$('#filterBoard');
+    if(!bs.options.length){
+      BOARDS.forEach(b=>{ const o=document.createElement('option'); o.value=b[0]; o.textContent=b[1]; bs.appendChild(o); });
+    }
+    if(fb.options.length<2){
+      BOARDS.forEach(b=>{ const o=document.createElement('option'); o.value=b[0]; o.textContent=b[1]; fb.appendChild(o); });
+    }
+  }
+
+  /* ── 사진 고르기 ────────────────────────────────────── */
+  $('#photos').addEventListener('change', e=>{
+    for(const f of Array.from(e.target.files||[])){
+      if(!/^image\//.test(f.type)) continue;
+      picked.push(f);
+    }
+    e.target.value='';
+    drawThumbs();
+  });
+  function drawThumbs(){
+    const box=$('#thumbs'); box.innerHTML='';
+    keptImages.forEach((im,idx)=>{
+      box.appendChild(thumbEl(im.thumb||im.src, idx+1, ()=>{ keptImages.splice(idx,1); drawThumbs(); }));
+    });
+    picked.forEach((f,idx)=>{
+      const url=URL.createObjectURL(f);
+      const el=thumbEl(url, keptImages.length+idx+1, ()=>{ picked.splice(idx,1); drawThumbs(); });
+      el.querySelector('img').onload=()=>URL.revokeObjectURL(url);
+      box.appendChild(el);
+    });
+  }
+  function thumbEl(src, n, onRemove){
+    const d=document.createElement('div'); d.className='thumb';
+    const img=document.createElement('img'); img.src=src; img.alt=''; d.appendChild(img);
+    const num=document.createElement('span'); num.className='n'; num.textContent=n; d.appendChild(num);
+    const x=document.createElement('button'); x.type='button'; x.className='x'; x.textContent='×';
+    x.setAttribute('aria-label','이 사진 빼기'); x.onclick=onRemove; d.appendChild(x);
+    return d;
+  }
+
+  /* ── 사진 줄이기 ────────────────────────────────────── */
+  function loadImage(file){
+    return new Promise((res,rej)=>{
+      const img=new Image(); const u=URL.createObjectURL(file);
+      img.onload=()=>{ URL.revokeObjectURL(u); res(img); };
+      img.onerror=()=>{ URL.revokeObjectURL(u); rej(new Error('사진을 읽지 못했습니다: '+file.name)); };
+      img.src=u;
+    });
+  }
+  function canvasJpeg(img, maxEdge, quality){
+    const w=img.naturalWidth, h=img.naturalHeight;
+    const scale=Math.min(1, maxEdge/Math.max(w,h));
+    const cw=Math.round(w*scale), ch=Math.round(h*scale);
+    const c=document.createElement('canvas'); c.width=cw; c.height=ch;
+    const ctx=c.getContext('2d');
+    ctx.fillStyle='#fff'; ctx.fillRect(0,0,cw,ch);
+    ctx.drawImage(img,0,0,cw,ch);
+    return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('사진을 줄이지 못했습니다.')),'image/jpeg',quality));
+  }
+  async function preparePhotos(onStep){
+    const out=[]; const stamp=Date.now();
+    for(let i=0;i<picked.length;i++){
+      if(onStep) onStep('사진 줄이는 중… '+(i+1)+'/'+picked.length);
+      const img=await loadImage(picked[i]);
+      const main=await canvasJpeg(img,1600,.86);
+      const thumb=await canvasJpeg(img,720,.8);
+      const name='p'+stamp+'-'+i+'.jpg';
+      out.push({
+        name:cleanName(picked[i].name, i),
+        mainBytes:new Uint8Array(await main.arrayBuffer()),
+        thumbBytes:new Uint8Array(await thumb.arrayBuffer()),
+        mainPath:'img/uploads/'+name,
+        thumbPath:'img/uploads/thumb/'+name
+      });
+    }
+    return out;
+  }
+  function cleanName(n, i){ return (n||('사진'+(i+1))).replace(/\.[^.]+$/,'').slice(0,60); }
+
+  /* ── 발행·저장 ─────────────────────────────────────── */
+  $('#editor').addEventListener('submit', async e=>{
+    e.preventDefault();
+    await save();
+  });
+  // 제목에서 엔터를 치면 발행되지 않고 본문으로 넘어가게
+  $('#title').addEventListener('keydown', e=>{
+    if(e.key==='Enter'){ e.preventDefault(); $('#body').focus(); }
+  });
+  $('#board').addEventListener('change', ()=>{
+    if(!editing && $('#board').value==='gallery'){
+      document.querySelector('input[name=pos][value=above]').checked=true;
+    }
+  });
+  $('#deleteBtn').addEventListener('click', async ()=>{
+    if(!editing) return;
+    if(!confirm('이 글을 정말 지울까요?\n지우면 홈페이지에서 사라집니다.')) return;
+    $('#deleteBtn').disabled=true; setStatus('지우는 중…');
+    try{
+      const changes=[{path:'content/posts/'+editing.key+'/'+editing.no+'.json', content:null}];
+      (editing.images||[]).forEach(im=>{
+        if((im.src||'').indexOf('img/uploads/')===0) changes.push({path:im.src, content:null});
+        if((im.thumb||'').indexOf('img/uploads/')===0) changes.push({path:im.thumb, content:null});
+      });
+      const sha=await commitFiles(changes, '글 지움 — '+editing.title);
+      resetEditor();
+      setStatus('<b>지웠습니다.</b> 약 30초 뒤 홈페이지에서 사라집니다. · <a href="'+HOME+'" target="_blank" rel="noopener">홈페이지 열기</a>');
+      loadList();
+      watchDeploy(sha);
+    }catch(err){
+      setStatus('지우지 못했습니다: '+friendly(err), 'err');
+    }finally{ $('#deleteBtn').disabled=false; }
+  });
+
+  async function save(){
+    const key=$('#board').value, title=$('#title').value.trim(), body=$('#body').value;
+    const date=$('#date').value||todayISO();
+    if(!title){ setStatus('제목을 적어 주세요.','err'); $('#title').focus(); return; }
+    if(!body.trim() && picked.length===0 && keptImages.length===0){ setStatus('본문이나 사진을 넣어 주세요.','err'); return; }
+
+    const isEditing=!!editing;
+    const changes=[];
+    $('#publishBtn').disabled=true;
+    setStatus('저장 준비 중…');
+    try{
+      // 글 번호: 새 글이면 그 게시판의 마지막 번호 + 1.
+      // 고치다 게시판을 옮기면 옮긴 게시판에서 새 번호를 받고 원래 파일은 지운다.
+      const moved=isEditing && key!==editing.key;
+      let no;
+      if(isEditing && !moved){ no=editing.no; }
+      else{
+        let files=[];
+        try{ files=await api('/contents/content/posts/'+key+'?ref='+BRANCH); }catch(e){ files=[]; }
+        no=1+Math.max(0,...files.map(f=>parseInt((f.name||'').replace('.json',''),10)||0));
+      }
+      if(moved) changes.push({path:'content/posts/'+editing.key+'/'+editing.no+'.json', content:null});
+
+      const photos=await preparePhotos(msg=>setStatus(msg));
+      photos.forEach(ph=>{
+        changes.push({path:ph.mainPath, content:ph.mainBytes});
+        changes.push({path:ph.thumbPath, content:ph.thumbBytes});
+      });
+
+      const images=keptImages.concat(photos.map(ph=>({name:ph.name, src:ph.mainPath, thumb:ph.thumbPath})));
+      const html=textToHtml(body);
+      const plain=body.replace(/\s+/g,' ').trim();
+      const keepTime=isEditing && editing.date && editing.date.length>=16 ? editing.date.slice(11,16) : nowHM();
+      const rec={
+        key, no, title, date:date+' '+keepTime,
+        author:'namja2',
+        hit:isEditing?(editing.hit||0):0,
+        vote:isEditing?(editing.vote||0):0,
+        body:html, plain,
+        images,
+        files:isEditing?(editing.files||[]):[],
+        position:document.querySelector('input[name=pos]:checked').value
+      };
+      changes.push({path:'content/posts/'+key+'/'+no+'.json', content:JSON.stringify(rec,null,1)});
+
+      setStatus(photos.length?('올리는 중… 사진 '+photos.length+'장'):'올리는 중…');
+      const sha=await commitFiles(changes,(isEditing?'글 고침 — ':'새 글 — ')+title);
+      const url=HOME+'post/'+key+'-'+no+'.html';
+      resetEditor(); loadList();
+      setStatus('<b>저장 완료!</b> 약 30초 뒤 홈페이지에 반영됩니다.<br>'+
+        '· 글 주소: <a href="'+url+'" target="_blank" rel="noopener">'+url+'</a><br>'+
+        '· <a href="'+HOME+'" target="_blank" rel="noopener">홈페이지 열기</a><span id="deployNote"> · 반영 확인 중…</span>');
+      watchDeploy(sha);
+    }catch(err){
+      setStatus('저장하지 못했습니다: '+friendly(err),'err');
+    }finally{ $('#publishBtn').disabled=false; }
+  }
+
+  function friendly(err){
+    if(err.status===401) return '열쇠가 만료되었거나 맞지 않습니다. 「잠그기」를 누르고 새 열쇠를 넣어 주세요.';
+    if(err.status===403) return '이 열쇠에는 저장 권한이 없습니다.';
+    if(err.status===404) return '저장소를 찾지 못했습니다. 열쇠의 저장소 선택을 확인해 주세요.';
+    if(/rate limit/i.test(err.message||'')) return '잠시 뒤에 다시 해 보세요(요청이 너무 많았습니다).';
+    return err.message||'알 수 없는 문제가 생겼습니다.';
+  }
+
+  // 배포가 끝났는지 살짝 지켜본다(최대 3분)
+  async function watchDeploy(sha){
+    const note=$('#deployNote');
+    if(!note) return;
+    for(let i=0;i<36;i++){
+      await sleep(5000);
+      try{
+        const runs=await api('/repos/'+OWNER+'/'+REPO+'/actions/runs?head_sha='+sha+'&per_page=1');
+        const run=runs && runs.workflow_runs && runs.workflow_runs[0];
+        if(run){
+          if(run.status==='completed'){
+            const ok=run.conclusion==='success';
+            note.innerHTML=ok?' · <b>홈페이지에 반영되었습니다.</b>':' · 반영에 문제가 있었습니다(잠시 뒤 새로 고침해 보세요).';
+            if(ok && i>0) note.innerHTML=note.innerHTML;
+            return;
+          }
+          note.textContent=' · 반영 중…';
+        }
+      }catch(e){ /* 조용히 넘어간다 */ }
+    }
+    note.textContent=' · 반영은 보통 1분 안에 끝납니다.';
+  }
+
+  /* ── 편집기 초기화 / 채우기 ───────────────────────────── */
+  function resetEditor(){
+    editing=null; picked=[]; keptImages=[];
+    $('#editorTitle').textContent='새 글';
+    $('#title').value=''; $('#body').value=''; $('#date').value=todayISO();
+    $('#board').value='satnam3';
+    document.querySelector('input[name=pos][value=below]').checked=true;
+    $('#editTag').classList.add('hide');
+    $('#deleteBtn').classList.add('hide');
+    $('#cancelBtn').classList.add('hide');
+    $('#publishBtn').textContent='발행';
+    drawThumbs(); setStatus('');
+  }
+  function fillEditor(rec){
+    editing={key:rec.key,no:rec.no,sha:rec.sha,hit:rec.hit,vote:rec.vote,files:rec.files||[],
+             images:(rec.images||[]).slice(), date:rec.date};
+    keptImages=(rec.images||[]).slice();
+    picked=[];
+    $('#editorTitle').textContent='글 고치기';
+    $('#editTag').classList.remove('hide');
+    $('#editTag').textContent=BNAME[rec.key]+' · '+rec.date.slice(0,10).replace(/-/g,'.');
+    $('#board').value=rec.key;
+    $('#title').value=rec.title;
+    $('#date').value=(rec.date||'').slice(0,10)||todayISO();
+    $('#body').value=htmlToText(rec.body);
+    const pos=rec.position||(rec.key==='gallery'?'above':'below');
+    const r=document.querySelector('input[name=pos][value='+pos+']'); if(r) r.checked=true;
+    $('#deleteBtn').classList.remove('hide');
+    $('#cancelBtn').classList.remove('hide');
+    $('#publishBtn').textContent='고친 대로 저장';
+    drawThumbs(); setStatus('');
+    switchTab('new');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  $('#cancelBtn').addEventListener('click',()=>{ resetEditor(); switchTab('new'); });
+
+  /* ── 글 목록 ───────────────────────────────────────── */
+  async function loadList(){
+    $('#listNote').textContent='불러오는 중…';
+    try{
+      const r=await fetch('../data/posts.json',{cache:'no-store'});
+      if(!r.ok) throw new Error('목록을 불러오지 못했습니다.');
+      allPosts=await r.json();
+      renderList();
+    }catch(e){
+      $('#listNote').textContent='목록을 불러오지 못했습니다. 잠시 뒤 「목록 새로 고치기」를 눌러 보세요.';
+    }
+  }
+  function renderList(){
+    const q=$('#search').value.trim().toLowerCase();
+    const b=$('#filterBoard').value;
+    const rows=allPosts.filter(p=>(!b||p.k===b)&&(!q||(p.t||'').toLowerCase().includes(q)));
+    const ul=$('#postList'); ul.innerHTML='';
+    rows.slice(0,300).forEach(p=>{
+      const li=document.createElement('li');
+      const btn=document.createElement('button'); btn.type='button';
+      const d=document.createElement('span'); d.className='d'; d.textContent=p.d;
+      const t=document.createElement('span'); t.className='t'; t.textContent=p.t;
+      const bb=document.createElement('span'); bb.className='b'; bb.textContent=p.b;
+      btn.appendChild(d); btn.appendChild(t); btn.appendChild(bb);
+      btn.onclick=()=>openPost(p);
+      li.appendChild(btn); ul.appendChild(li);
+    });
+    $('#listNote').textContent=rows.length?('모두 '+rows.length+'편'+(rows.length>300?' · 위 300편만 보입니다':'')):'찾는 글이 없습니다.';
+  }
+  $('#search').addEventListener('input',renderList);
+  $('#filterBoard').addEventListener('change',renderList);
+  $('#reloadList').addEventListener('click',loadList);
+
+  async function openPost(p){
+    setStatus('');
+    switchTab('new');
+    $('#editorTitle').textContent='불러오는 중…';
+    try{
+      const r=await api('/contents/content/posts/'+p.k+'/'+p.n+'.json?ref='+BRANCH);
+      const rec=JSON.parse(b64utf8(r.content));
+      rec.sha=r.sha;
+      fillEditor(rec);
+    }catch(err){
+      setStatus('글을 불러오지 못했습니다: '+friendly(err),'err');
+      $('#editorTitle').textContent='글 고치기';
+    }
+  }
+
+  /* ── 시작 ─────────────────────────────────────────── */
+  // 살펴보기용(글쓰기에 쓰이지 않음)
+  window.__satnam={textToHtml,htmlToText,api,version:'1.0'};
+
+  (async function boot(){
+    const saved=localStorage.getItem(KEY_STORE);
+    if(!saved){ showLock(''); return; }
+    token=saved;
+    lock.classList.remove('hide');
+    lockMsg.textContent='열려 있는지 확인하는 중…';
+    try{
+      await checkKey();
+      showApp();
+    }catch(err){
+      token='';
+      localStorage.removeItem(KEY_STORE);
+      showLock(err.status===403
+        ? '이 열쇠로는 글을 쓸 수 없습니다. 새 열쇠를 넣어 주세요.'
+        : '열쇠가 만료되었습니다. 새 열쇠를 넣어 주세요.');
+    }
+  })();
+})();
+</script>
+</body>
+</html>

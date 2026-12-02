@@ -1,0 +1,20 @@
+{
+ "key": "gallery",
+ "no": 106,
+ "title": "외출..6",
+ "date": "2005-06-23 11:26",
+ "author": "namja2",
+ "hit": 193,
+ "vote": 0,
+ "body": "<p>기분풀고 얼짱 각도로 한 컷!</p>",
+ "plain": "기분풀고 얼짱 각도로 한 컷!",
+ "images": [
+  {
+   "name": "DSC_5698.jpg",
+   "src": "img/gallery/DSC_5698.jpg",
+   "thumb": "img/thumb/gallery/DSC_5698.jpg"
+  }
+ ],
+ "files": [],
+ "position": "above"
+}

@@ -1,0 +1,20 @@
+{
+ "key": "gallery",
+ "no": 42,
+ "title": "길..",
+ "date": "2004-03-30 23:01",
+ "author": "namja2",
+ "hit": 171,
+ "vote": 0,
+ "body": "<p>제가 좋아 하는.. 이쁜 길 이람다--;;</p>",
+ "plain": "제가 좋아 하는.. 이쁜 길 이람다--;;",
+ "images": [
+  {
+   "name": "g22.jpg",
+   "src": "img/gallery/g22.jpg",
+   "thumb": "img/thumb/gallery/g22.jpg"
+  }
+ ],
+ "files": [],
+ "position": "above"
+}

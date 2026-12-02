@@ -1,0 +1,20 @@
+{
+ "key": "gallery",
+ "no": 88,
+ "title": "가을, 무제1",
+ "date": "2004-11-03 16:49",
+ "author": "namja2",
+ "hit": 179,
+ "vote": 0,
+ "body": "<p>가을느낌 하나~</p>",
+ "plain": "가을느낌 하나~",
+ "images": [
+  {
+   "name": "DSC_0113.jpg",
+   "src": "img/gallery/DSC_0113.jpg",
+   "thumb": "img/thumb/gallery/DSC_0113.jpg"
+  }
+ ],
+ "files": [],
+ "position": "above"
+}

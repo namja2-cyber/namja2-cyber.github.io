@@ -1,0 +1,20 @@
+{
+ "key": "gallery",
+ "no": 89,
+ "title": "가을, 무제2",
+ "date": "2004-11-03 16:50",
+ "author": "namja2",
+ "hit": 197,
+ "vote": 0,
+ "body": "<p>느낌 둘~</p>",
+ "plain": "느낌 둘~",
+ "images": [
+  {
+   "name": "DSC_0114.jpg",
+   "src": "img/gallery/DSC_0114.jpg",
+   "thumb": "img/thumb/gallery/DSC_0114.jpg"
+  }
+ ],
+ "files": [],
+ "position": "above"
+}

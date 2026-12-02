@@ -1,0 +1,20 @@
+{
+ "key": "gallery",
+ "no": 90,
+ "title": "가을, 무제3",
+ "date": "2004-11-03 16:54",
+ "author": "namja2",
+ "hit": 198,
+ "vote": 0,
+ "body": "<p>느낌 셋~</p>",
+ "plain": "느낌 셋~",
+ "images": [
+  {
+   "name": "DSC_0115.jpg",
+   "src": "img/gallery/DSC_0115.jpg",
+   "thumb": "img/thumb/gallery/DSC_0115.jpg"
+  }
+ ],
+ "files": [],
+ "position": "above"
+}

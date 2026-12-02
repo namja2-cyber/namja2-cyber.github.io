@@ -1,0 +1,20 @@
+{
+ "key": "gallery",
+ "no": 64,
+ "title": "한결..",
+ "date": "2004-07-21 12:36",
+ "author": "namja2",
+ "hit": 216,
+ "vote": 0,
+ "body": "<p>지리산온천에서..</p>",
+ "plain": "지리산온천에서..",
+ "images": [
+  {
+   "name": "IMAG0082.JPG",
+   "src": "img/gallery/IMAG0082.JPG",
+   "thumb": "img/thumb/gallery/IMAG0082.jpg"
+  }
+ ],
+ "files": [],
+ "position": "above"
+}

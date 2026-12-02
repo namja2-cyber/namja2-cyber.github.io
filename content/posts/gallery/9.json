@@ -1,0 +1,20 @@
+{
+ "key": "gallery",
+ "no": 9,
+ "title": "어떤 모델^^",
+ "date": "2003-01-10 18:39",
+ "author": "namja2",
+ "hit": 244,
+ "vote": 0,
+ "body": "<p>이 사진을 처음 본 게 제법 오래전 이라 이미 보신 분들이<br>\n많을지도 모르겠지만 오늘 모처에서 다시 봐도 즐거운 사진이라<br>\n옮깁니다^^</p>\n<p>이 만큼은 아니지만 한결이, 열린이도 제법 통통 하답니다^^</p>",
+ "plain": "이 사진을 처음 본 게 제법 오래전 이라 이미 보신 분들이\n많을지도 모르겠지만 오늘 모처에서 다시 봐도 즐거운 사진이라\n옮깁니다^^\n\n이 만큼은 아니지만 한결이, 열린이도 제법 통통 하답니다^^",
+ "images": [
+  {
+   "name": "michelin.jpg",
+   "src": "img/gallery/michelin.jpg",
+   "thumb": "img/thumb/gallery/michelin.jpg"
+  }
+ ],
+ "files": [],
+ "position": "above"
+}

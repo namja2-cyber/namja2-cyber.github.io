@@ -1,0 +1,19 @@
+{
+ "key": "img",
+ "no": 10,
+ "title": "..",
+ "date": "2006-09-03 13:24",
+ "author": "namja2",
+ "hit": 373,
+ "vote": 0,
+ "body": "<p>.............</p>",
+ "plain": ".............",
+ "images": [
+  {
+   "name": "sigma001.jpg",
+   "src": "img/img/sigma001.jpg",
+   "thumb": "img/thumb/img/sigma001.jpg"
+  }
+ ],
+ "files": []
+}

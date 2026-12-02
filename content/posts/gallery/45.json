@@ -1,0 +1,20 @@
+{
+ "key": "gallery",
+ "no": 45,
+ "title": "그때를 아십니까..",
+ "date": "2004-04-06 22:45",
+ "author": "namja2",
+ "hit": 176,
+ "vote": 0,
+ "body": "<p>저 약장사? 표정.. 거의 예술이잖슴까--?</p>",
+ "plain": "저 약장사? 표정.. 거의 예술이잖슴까--?",
+ "images": [
+  {
+   "name": "jang.jpg",
+   "src": "img/gallery/jang.jpg",
+   "thumb": "img/thumb/gallery/jang.jpg"
+  }
+ ],
+ "files": [],
+ "position": "above"
+}

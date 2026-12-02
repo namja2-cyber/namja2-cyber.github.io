@@ -1,0 +1,24 @@
+{
+ "key": "img",
+ "no": 7,
+ "title": "비오는날2",
+ "date": "2005-06-10 17:06",
+ "author": "namja2",
+ "hit": 1,
+ "vote": 0,
+ "body": "<p>..</p>",
+ "plain": "..",
+ "images": [
+  {
+   "name": "DSC_6073.jpg",
+   "src": "img/img/DSC_6073.jpg",
+   "thumb": "img/thumb/img/DSC_6073.jpg"
+  },
+  {
+   "name": "DSC_6076.jpg",
+   "src": "img/img/DSC_6076.jpg",
+   "thumb": "img/thumb/img/DSC_6076.jpg"
+  }
+ ],
+ "files": []
+}
