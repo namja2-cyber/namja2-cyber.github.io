@@ -58,6 +58,19 @@ python3 build/build_site.py          # _site/ 에 짓는다 (SITE_OUT 로 위치
 계정 정보와 열쇠는 저장소에 올리지 않는다(`guestbook/secrets.json`, `guestbook/credentials.md` — .gitignore).
 Worker 코드를 고치면 `guestbook/worker.js` 를 Cloudflare API(Workers Scripts:Edit)로 다시 올린다.
 
+## 방문자 수
+
+하루에 몇 명이 왔는지만 조용히 센다. 어디서 왔는지, 누구인지는 남기지 않는다.
+
+- 세는 곳: 홈페이지 모든 쪽 맨 아래의 아주 작은 스크립트(빌드할 때 `build/build_site.py`가 넣는다).
+  브라우저마다 하루 한 번만 `localStorage`의 `satnam_visited_YYYY-MM-DD`로 표시해 두고,
+  처음일 때만 `POST .../api/visit`을 부른다(`navigator.sendBeacon`, 안 되면 `fetch`).
+- **관리자 화면(`/admin/`)에는 이 스크립트가 없어서** 글 관리하러 들어온 것은 세지 않는다.
+- 서버: 같은 Worker의 `POST /api/visit`(한국 시간 오늘 날짜의 `daily_visits.count`를 1 올림),
+  `GET /api/stats`(`오늘·어제·전체·최근 7일`). 표는 `daily_visits (day TEXT PRIMARY KEY, count INTEGER)`.
+- 보이는 곳: 관리자 화면 위쪽의 작은 띠 `방문자 · 오늘 N명 · 어제 N명 · 전체 N명`(띠를 누르면 새로 고침).
+- 우리 홈페이지에서 온 요청(`Origin: https://namja2-cyber.github.io` 또는 Origin 없는 요청)만 센다.
+
 ## 배포
 
 저장소 Settings → Pages → Build and deployment → Source: **GitHub Actions**.
