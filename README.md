@@ -41,6 +41,23 @@ python3 build/build_site.py          # _site/ 에 짓는다 (SITE_OUT 로 위치
 - 글 관리: 제목/게시판으로 찾아 고치기·지우기
 - 저장하면 GitHub API 로 사진과 글을 한 커밋으로 올리고, Actions 가 지어 배포합니다.
 
+
+## 손님 인사(방명록)
+
+`guestbook.html` — 손님이 회원가입·로그인 없이 이름(닉네임), 비밀번호(삭제용), 인사말을 남기는 방명록.
+글은 Cloudflare Worker + D1 에 쌓이고, 페이지는 그 서버에서 바로 불러와 그린다(빌드 때 다시 짓지 않아도 됨).
+
+- 페이지: `guestbook.html` · 화면 `css/guestbook.css` · 동작 `js/guestbook.js`
+- 서버 코드: `guestbook/worker.js` (Worker 이름 `satnam-guestbook`)
+- 서버 주소: `https://satnam-guestbook.satnam-live.workers.dev` — `build/build_site.py` 의 `GUESTBOOK_API`
+- 저장소: Cloudflare D1 `satnam-guestbook` 의 `entries` 표
+- 스팸 막기: 한글 퀴즈(서명한 확인표로 서버가 검사), 허니팟 칸, 링크·광고말 거르기,
+  같은 곳에서 10분에 3번까지·하루 15번까지, 같은 글 하루 안에 다시 못 남기기
+- 지우기: 글마다 정한 비밀번호(서버에 해시로만 저장) 또는 관리자 열쇠(`X-Admin-Key`)
+
+계정 정보와 열쇠는 저장소에 올리지 않는다(`guestbook/secrets.json`, `guestbook/credentials.md` — .gitignore).
+Worker 코드를 고치면 `guestbook/worker.js` 를 Cloudflare API(Workers Scripts:Edit)로 다시 올린다.
+
 ## 배포
 
 저장소 Settings → Pages → Build and deployment → Source: **GitHub Actions**.
