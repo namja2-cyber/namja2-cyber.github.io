@@ -674,7 +674,21 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
   // 살펴보기용(글쓰기에 쓰이지 않음)
   window.__satnam={textToHtml,htmlToText,api,version:'1.0'};
 
-  (async function boot(){
+  // 연결 상태 살펴보기: /admin/?diag=1
+  if(location.search.indexOf('diag')>=0){
+    (async function(){
+      token=localStorage.getItem(KEY_STORE)||'';
+      const paths=['/repos/'+OWNER+'/'+REPO,'/branches/main','/git/ref/heads/main','/git/refs/heads/main',
+                   '/contents/content/posts/img?ref=main','/commits?per_page=1'];
+      const out=[];
+      for(const p of paths){
+        try{ await api(p); out.push(p+'  →  OK'); }
+        catch(e){ out.push(p+'  →  '+(e.status||'ERR')+' '+e.message); }
+      }
+      document.body.innerHTML='<pre id="diag" style="white-space:pre-wrap;padding:20px;font-size:14px;line-height:1.8"></pre>';
+      document.getElementById('diag').textContent=out.join('\n');
+    })();
+  } else (async function boot(){
     const saved=localStorage.getItem(KEY_STORE);
     if(!saved){ showLock(''); return; }
     token=saved;
