@@ -1,0 +1,16 @@
+name: "생활의 단편 — 짓기와 배포"
+"on": {push: {branches: ["main"]}, workflow_dispatch: {}}
+permissions: {contents: read, pages: write, id-token: write}
+concurrency: {"group": pages, "cancel-in-progress": false}
+jobs: {
+"build": {runs-on: ubuntu-latest, steps: [
+{name: "저장소 받기", uses: "actions/checkout@v4"},
+{name: "파이썬 준비", uses: "actions/setup-python@v5", with: {"python-version": "3.12"}},
+{name: "사이트 짓기", run: "python3 build/build_site.py"},
+{name: "확인", run: "test -f _site/index.html && test -f _site/admin/index.html && test -f _site/data/posts.json && echo 글 $(ls -1 _site/post/*.html | wc -l) 사진 $(find _site/img -type f | wc -l)"},
+{name: "올리기", uses: "actions/upload-pages-artifact@v3", with: {path: "_site"}}
+]},
+"deploy": {needs: "build", runs-on: ubuntu-latest, environment: {name: "github-pages", url: "${{ steps.deployment.outputs.page_url }}"}, steps: [
+{name: "GitHub Pages 에 배포", id: "deployment", uses: "actions/deploy-pages@v4"}
+]}
+}
