@@ -1,0 +1,3 @@
+# 생활의 단편
+User-agent: *
+Disallow: /admin/
