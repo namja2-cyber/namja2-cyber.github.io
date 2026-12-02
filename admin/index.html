@@ -93,18 +93,34 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 .status{font-size:13.5px;line-height:1.7;color:var(--muted);margin-top:12px}
 .status b{color:var(--ok)}
 .status a{word-break:break-all}
+/* 목록 위 안내(지웠습니다 등) */
+.notice{background:#eef3e6;border:1px solid #cfdcc0;color:#3f5233;border-radius:10px;
+  padding:11px 14px;font-size:13.5px;line-height:1.65;margin:-4px 0 14px}
+.notice.err{background:#fbeee9;border-color:#e6c8bd;color:var(--warn)}
+.notice a{color:inherit;border-bottom:1px solid rgba(0,0,0,.15)}
 .list-tools{display:flex;gap:8px;margin-bottom:14px}
 .list-tools input{flex:2;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fffdf7}
 .list-tools select{flex:1;min-width:0;padding:11px 8px;border:1px solid var(--line);border-radius:9px;background:#fffdf7}
 .post-list{list-style:none;margin:0;padding:0}
-.post-list li{border-bottom:1px solid var(--line-soft, rgba(222,210,188,.55))}
+.post-list li{display:flex;align-items:center;gap:10px;padding:7px 2px;
+  border-bottom:1px solid rgba(222,210,188,.55)}
 .post-list li:last-child{border-bottom:0}
-.post-list button{width:100%;text-align:left;background:transparent;border:0;padding:13px 4px;cursor:pointer;
-  display:flex;gap:10px;align-items:baseline}
-.post-list button:hover{background:#f7eeda}
-.post-list .d{font-size:12px;color:var(--faint);white-space:nowrap;min-width:78px}
-.post-list .t{font-family:var(--serif);font-size:15px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.post-list .b{font-size:11.5px;color:#a99b83;white-space:nowrap}
+.pinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;
+  background:transparent;border:0;border-radius:8px;padding:5px 4px;cursor:pointer}
+.pinfo:hover{background:#f7eeda}
+.pinfo .line{display:flex;align-items:baseline;gap:9px;min-width:0;width:100%}
+.post-list .d{font-size:12px;color:var(--faint);white-space:nowrap}
+.post-list .t{font-family:var(--serif);font-size:15px;flex:1;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.post-list .b{font-size:11.5px;color:#a99b83;white-space:nowrap;flex:0 1 auto;
+  overflow:hidden;text-overflow:ellipsis}
+.pact{display:flex;gap:6px;flex:0 0 auto}
+.mini{border:1px solid #d9c6a6;background:#fffaf0;color:#5a4a36;border-radius:8px;
+  padding:7px 13px;font-size:13px;line-height:1.2;white-space:nowrap;cursor:pointer;transition:.15s}
+.mini:hover{background:#f2e5cc}
+.mini.del{color:var(--warn);border-color:#e0c4ba}
+.mini.del:hover{background:#fbeee9}
+.mini:disabled{opacity:.45;cursor:default}
 .list-note{font-size:12.5px;color:var(--faint);padding:10px 4px}
 .edit-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .edit-head .tag{font-size:12px;color:var(--accent);border:1px solid #d9c6a6;border-radius:999px;padding:3px 10px}
@@ -114,7 +130,12 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
   .card{padding:16px 14px;border-radius:12px}
   .field textarea{min-height:220px}
   .topbar .who b{font-size:21px}
+  .post-list li{gap:8px;padding:8px 0}
+  .pinfo .line{flex-direction:column;gap:1px}
   .post-list .b{display:none}
+  .post-list .t{font-size:14.5px;width:100%}
+  .pact{gap:5px}
+  .mini{padding:8px 11px;font-size:12.5px}
 }
 </style>
 </head>
@@ -150,8 +171,10 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 
   <div class="tabs">
     <button id="tabNew" type="button" class="on">새 글 쓰기</button>
-    <button id="tabList" type="button">글 고치기</button>
+    <button id="tabList" type="button">올린 글 관리</button>
   </div>
+
+  <div id="notice" class="notice hide" role="status" aria-live="polite"></div>
 
   <!-- 새 글 / 고치기 공용 편집기 -->
   <div id="editorWrap">
@@ -202,11 +225,11 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
     </form>
   </div>
 
-  <!-- 글 고치기 목록 -->
+  <!-- 올린 글 관리 목록 -->
   <div id="listWrap" class="hide">
     <div class="card">
-      <h2>내 글 찾기</h2>
-      <p class="hint">제목의 낱말이나 게시판으로 찾아, 골라서 고치거나 지울 수 있습니다.</p>
+      <h2>올린 글 관리</h2>
+      <p class="hint">글마다 오른쪽에 <b>[수정]</b>·<b>[삭제]</b> 버튼이 있습니다. 제목을 눌러도 고칠 수 있습니다.</p>
       <div class="list-tools">
         <input id="search" type="search" placeholder="제목으로 찾기" autocomplete="off">
         <select id="filterBoard"><option value="">모든 게시판</option></select>
@@ -343,6 +366,17 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
     statusEl.className='status'+(cls?' '+cls:'');
     statusEl.innerHTML=html||'';
   }
+  // 목록·삭제 같은 일의 결과는 화면 위쪽 띠에 띄운다(두 탭 어디서나 눈에 들어오게).
+  function showNotice(html, cls){
+    const el=$('#notice');
+    if(!html){ el.className='notice hide'; el.innerHTML=''; return; }
+    el.className='notice'+(cls?' '+cls:'');
+    el.innerHTML=html;
+  }
+  function esc(s){
+    return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
 
   /* ── 잠금 풀기 ───────────────────────────────────────── */
   function showLock(msg){
@@ -390,6 +424,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
     $('#tabList').classList.toggle('on',!isNew);
     $('#editorWrap').classList.toggle('hide',!isNew);
     $('#listWrap').classList.toggle('hide',isNew);
+    showNotice('');
   }
 
   /* ── 게시판 고르기 ──────────────────────────────────── */
@@ -577,8 +612,8 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
   }
 
   // 배포가 끝났는지 살짝 지켜본다(최대 3분)
-  async function watchDeploy(sha){
-    const note=$('#deployNote');
+  async function watchDeploy(sha, noteEl){
+    const note=noteEl||$('#deployNote');
     if(!note) return;
     for(let i=0;i<36;i++){
       await sleep(5000);
@@ -654,15 +689,61 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
     const ul=$('#postList'); ul.innerHTML='';
     rows.slice(0,300).forEach(p=>{
       const li=document.createElement('li');
-      const btn=document.createElement('button'); btn.type='button';
+
+      // 왼쪽: 날짜·제목·게시판 (누르면 고치기로 들어간다)
+      const info=document.createElement('button'); info.type='button'; info.className='pinfo';
+      info.title='눌러서 고치기';
+      const line=document.createElement('span'); line.className='line';
       const d=document.createElement('span'); d.className='d'; d.textContent=p.d;
       const t=document.createElement('span'); t.className='t'; t.textContent=p.t;
       const bb=document.createElement('span'); bb.className='b'; bb.textContent=p.b;
-      btn.appendChild(d); btn.appendChild(t); btn.appendChild(bb);
-      btn.onclick=()=>openPost(p);
-      li.appendChild(btn); ul.appendChild(li);
+      line.appendChild(d); line.appendChild(t); line.appendChild(bb);
+      info.appendChild(line);
+      info.onclick=()=>openPost(p);
+
+      // 오른쪽: [수정] [삭제] — 글을 열지 않아도 바로 할 수 있게
+      const act=document.createElement('span'); act.className='pact';
+      const eb=document.createElement('button'); eb.type='button'; eb.className='mini';
+      eb.textContent='수정'; eb.setAttribute('aria-label','수정: '+p.t);
+      eb.onclick=()=>openPost(p);
+      const db=document.createElement('button'); db.type='button'; db.className='mini del';
+      db.textContent='삭제'; db.setAttribute('aria-label','삭제: '+p.t);
+      db.onclick=()=>deleteFromList(p, eb, db);
+      act.appendChild(eb); act.appendChild(db);
+
+      li.appendChild(info); li.appendChild(act); ul.appendChild(li);
     });
     $('#listNote').textContent=rows.length?('모두 '+rows.length+'편'+(rows.length>300?' · 위 300편만 보입니다':'')):'찾는 글이 없습니다.';
+  }
+
+  // 목록에서 바로 지우기 — 글을 열지 않고 확인만 받고 지운다.
+  async function deleteFromList(p, eb, db){
+    if(!confirm('이 글을 정말 지울까요?\n지우면 홈페이지에서 사라집니다.')) return;
+    eb.disabled=true; db.disabled=true; db.textContent='지우는 중…';
+    showNotice('');
+    try{
+      // 지울 사진(첨부)까지 알려면 글 한 편을 먼저 받아 온다.
+      const r=await api('/contents/content/posts/'+p.k+'/'+p.n+'.json?ref='+BRANCH);
+      const rec=JSON.parse(b64utf8(r.content));
+      const changes=[{path:'content/posts/'+p.k+'/'+p.n+'.json', content:null}];
+      (rec.images||[]).forEach(im=>{
+        ['src','thumb'].forEach(f=>{
+          const v=im[f]||'';
+          if(v.indexOf('img/uploads/')===0) changes.push({path:v, content:null});
+        });
+      });
+      const title=rec.title||p.t;
+      const sha=await commitFiles(changes, '글 지움 — '+title);
+      allPosts=allPosts.filter(x=>!(x.k===p.k && x.n===p.n));
+      if(editing && editing.key===p.k && editing.no===p.n) resetEditor();
+      renderList();
+      showNotice('<b>지웠습니다.</b> 「'+esc(title)+'」 · 약 30초 뒤 홈페이지에서 사라집니다.'+
+        '<span id="listDeployNote"> · 반영 확인 중…</span>');
+      watchDeploy(sha, $('#listDeployNote'));
+    }catch(err){
+      eb.disabled=false; db.disabled=false; db.textContent='삭제';
+      showNotice('지우지 못했습니다: '+esc(friendly(err)), 'err');
+    }
   }
   $('#search').addEventListener('input',renderList);
   $('#filterBoard').addEventListener('change',renderList);
