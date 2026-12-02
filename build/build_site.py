@@ -112,6 +112,8 @@ def header(root, active=None):
             label = '<span class="nb">테마</span>갤러리'
         items.append(f'<a href="{href}"{" class=\"on\"" if on else ""}>{label}</a>')
     nav = '\n      <span class="sep">·</span>\n      '.join(items)
+    # 관리자 화면(/admin/) — 열쇠를 가진 사람만 들어가는 자리라 주소를 숨기지 않고 작은 알약 단추로 둔다.
+    nav += f'\n      <a class="admin-btn" href="{root}admin/" title="관리자 화면">관리</a>'
     return f"""<div class="topline"></div>
 <header class="site-head">
   <div class="head-row">
@@ -132,6 +134,7 @@ def footer(root):
     <a href="{root}board/sajin.html">테마갤러리</a>
     <a href="{root}guestbook.html">손님 인사</a>
     <a href="{root}search.html">찾기</a>
+    <a href="{root}admin/">관리</a>
   </div>
   <div>2002년부터 이어 온 남자2의 기록 · 글과 사진은 남자2의 것입니다.</div>
   <div class="fine">SINCE 2002 · 생활의 단편</div>
