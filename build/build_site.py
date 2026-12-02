@@ -74,6 +74,22 @@ NAV = [
 # 손님 인사(방명록) 글을 받는 곳 — Cloudflare Worker
 GUESTBOOK_API = 'https://satnam-guestbook.satnam-live.workers.dev'
 
+# 방문자 수를 세는 곳 (같은 Worker)
+VISIT_API = GUESTBOOK_API + '/api/visit'
+
+# 아주 가벼운 방문 표시 — 하루에 한 번만 센다.
+# 관리자 화면(/admin/)은 이 page()를 거치지 않으므로 여기에 이 스크립트가 들어가지 않는다.
+VISIT_SCRIPT = ("<script>\n"
+  "(function(){try{\n"
+  "  var d=new Date(Date.now()+9*36e5).toISOString().slice(0,10),k='satnam_visited_'+d;\n"
+  "  if(localStorage.getItem(k))return;\n"
+  "  localStorage.setItem(k,'1');\n"
+  "  var u='" + VISIT_API + "',sent=false;\n"
+  "  try{if(navigator.sendBeacon)sent=navigator.sendBeacon(u);}catch(e){}\n"
+  "  if(!sent){try{fetch(u,{method:'POST',keepalive:true});}catch(e){}}\n"
+  "}catch(e){}})();\n"
+  "</script>")
+
 def head(root, title, desc, extra='', og_image=None, canonical=None):
     ogimg = f"{BASE_URL}/{og_image.lstrip('/')}" if og_image else f"{BASE_URL}/images/og.jpg"
     can = f"\n<link rel=\"canonical\" href=\"{BASE_URL}/{canonical}\">" if canonical else ''
@@ -146,6 +162,7 @@ def page(root, title, desc, body, active=None, extra_head='', canonical=None, og
 {header(root, active)}
 {body}
 {footer(root)}
+{VISIT_SCRIPT}
 </body>
 </html>
 """

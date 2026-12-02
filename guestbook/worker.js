@@ -5,6 +5,9 @@
  * 손님은 로그인 없이 이름·비밀번호·인사말을 남기고, 한글 퀴즈를 풀어야 글이 등록된다.
  * 자기 글은 비밀번호로 지울 수 있다. 운영자(남자2)는 관리 열쇠로 아무 글이나 지울 수 있다.
  *
+ * 덧붙여 하루 방문자 수만 조용히 센다(POST /api/visit, GET /api/stats).
+ * 방문자 수는 관리자 화면(/admin/)에서만 보여 준다.
+ *
  * 환경 변수(secret):
  *   QUIZ_SECRET : 퀴즈 확인표(token) 서명용 열쇠
  *   PW_SECRET   : 글 비밀번호 해시용 열쇠
@@ -141,6 +144,79 @@ async function clientIp(request) {
   const ip = request.headers.get('CF-Connecting-IP') || '';
   // 저장은 원문 대신 해시로 (개인정보 최소화)
   return ip ? (await hmac('ip-salt', ip)).slice(0, 24) : 'none';
+}
+
+/* ── 방문자 수 ─────────────────────────────────────────
+ * 사생활을 남기지 않는다. 하루 몇 명이 왔는지만 날짜별로 더한다.
+ * 날짜는 한국 시간(Asia/Seoul, UTC+9) 기준. 서머타임이 없어 고정 +9시간으로 충분하다.
+ */
+const KST_OFFSET = 9 * 60 * 60 * 1000;
+
+function kstDay(ts) {
+  const t = ts === undefined ? Date.now() : ts;
+  return new Date(t + KST_OFFSET).toISOString().slice(0, 10);
+}
+
+function shiftDay(day, delta) {
+  const t = Date.parse(day + 'T00:00:00Z') + delta * 86400000;
+  return new Date(t).toISOString().slice(0, 10);
+}
+
+// 준비된 Worker 하나(아이솔레이트) 안에서 한 번만 표를 확인한다.
+let visitTableReady = false;
+async function ensureVisitTable(env) {
+  if (visitTableReady) return;
+  await env.DB.prepare(
+    `CREATE TABLE IF NOT EXISTS daily_visits (day TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0)`
+  ).run();
+  visitTableReady = true;
+}
+
+async function handleVisit(request, env, origin) {
+  const today = kstDay();
+  // 우리 홈페이지에서 온 것만 센다(다른 사이트가 이 주소로 수를 부풀리지 못하게).
+  if (origin && !ALLOWED_ORIGINS.includes(origin)) {
+    return new Response(null, { status: 204, headers: cors(origin) });
+  }
+  try {
+    await ensureVisitTable(env);
+    await env.DB.prepare(
+      `INSERT INTO daily_visits (day, count) VALUES (?, 1)
+       ON CONFLICT(day) DO UPDATE SET count = count + 1`
+    ).bind(today).run();
+  } catch (e) {
+    // 세는 데 실패해도 홈페이지에는 아무 일도 일어나지 않게 조용히 넘긴다.
+    return new Response(null, { status: 204, headers: cors(origin) });
+  }
+  return new Response(null, { status: 204, headers: cors(origin) });
+}
+
+async function handleStats(env, origin) {
+  const today = kstDay();
+  const days = [];
+  for (let i = 6; i >= 0; i--) days.push(shiftDay(today, -i));
+  const counts = {};
+  let total = 0;
+  try {
+    await ensureVisitTable(env);
+    const rows = await env.DB.prepare(
+      `SELECT day, count FROM daily_visits WHERE day >= ?`
+    ).bind(days[0]).all();
+    (rows.results || []).forEach(r => { counts[r.day] = r.count; });
+    const sum = await env.DB.prepare(
+      `SELECT COALESCE(SUM(count), 0) AS n FROM daily_visits`
+    ).first();
+    total = sum ? sum.n : 0;
+  } catch (e) {
+    total = 0;
+  }
+  return json({
+    ok: true,
+    today: counts[today] || 0,
+    yesterday: counts[shiftDay(today, -1)] || 0,
+    total: total,
+    days: days.map(d => ({ day: d, count: counts[d] || 0 })),
+  }, 200, origin);
 }
 
 async function listEntries(env, offset, limit) {
@@ -294,6 +370,14 @@ export default {
 
       if (url.pathname === '/api/guestbook/delete' && request.method === 'POST') {
         return await handleDelete(request, env, origin);
+      }
+
+      if (url.pathname === '/api/visit' && request.method === 'POST') {
+        return await handleVisit(request, env, origin);
+      }
+
+      if (url.pathname === '/api/stats' && request.method === 'GET') {
+        return await handleStats(env, origin);
       }
 
       return json({ ok: false, error: '없는 주소입니다.' }, 404, origin);

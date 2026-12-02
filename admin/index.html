@@ -129,8 +129,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 .progress li.fail .no{background:var(--warn);border-color:var(--warn);color:#fff}
 .progress.final{background:#eef3e6;border-color:#cfdcc0;border-left-color:var(--ok)}
 .progress.final.err{background:#fbeee9;border-color:#e6c8bd;border-left-color:var(--warn)}
-.list-tools{display:flex;gap:8px;margin-bottom:14px}
-.list-tools input{flex:2;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fffdf7}
+.list-tools{display:flex;gap:8px;margin-bottom:14px}.list-tools input{flex:2;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fffdf7}
 .list-tools select{flex:1;min-width:0;padding:11px 8px;border:1px solid var(--line);border-radius:9px;background:#fffdf7}
 .post-list{list-style:none;margin:0;padding:0}
 .post-list li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:7px 2px;
@@ -166,9 +165,30 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
   .post-list .b{display:none}
   .post-list .t{font-size:14.5px;width:100%}
   .pact{gap:5px}
-  .mini{padding:8px 11px;font-size:12.5px}
-  .list-tools{flex-direction:column;gap:7px}
+  .mini{padding:8px 11px;font-size:12.5px}  .list-tools{flex-direction:column;gap:7px}
   .list-tools input,.list-tools select{flex:1 1 auto;width:100%}
+}
+/* 방문자 수 띠 — 형님만 보는 작은 기록. 띠를 누르면 새로 고친다 */
+.visitbar{position:relative;display:block;margin:14px 0 -4px;padding:9px 32px 9px 13px;
+  border:1px solid var(--line);border-radius:10px;background:rgba(255,250,240,.62);
+  color:#7a6d58;font-size:12.5px;line-height:1.55;cursor:pointer;user-select:none;
+  transition:.15s;white-space:normal}
+.visitbar:hover{background:#fffaf1;border-color:#d6c5a6}
+.visitbar:active{background:#f6ead3}
+.visitbar.loading{opacity:.55}
+.v-line{display:flex;flex-wrap:wrap;align-items:baseline;row-gap:1px}
+.v-item{white-space:nowrap}
+.v-item b{font-weight:600;color:#3a3025;font-variant-numeric:tabular-nums}
+.v-key{letter-spacing:.10em;color:#a89a83;font-size:11.5px}
+.v-sep{color:#cbbea6;padding:0 6px;white-space:nowrap}
+.v-ref{position:absolute;right:11px;top:50%;transform:translateY(-50%);
+  font-size:14px;line-height:1;color:#b8a98f}
+.visitbar:hover .v-ref{color:var(--accent)}
+@media (max-width:420px){
+  .visitbar{font-size:12px;padding:8px 28px 8px 11px}
+  .v-sep{padding:0 5px}
+  .v-key{font-size:11px;letter-spacing:.04em}
+  .v-ref{right:9px;font-size:13px}
 }
 </style>
 </head>
@@ -200,6 +220,20 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
       <a class="btn small" href="../index.html" target="_blank" rel="noopener">홈페이지</a>
       <button class="btn small" id="logoutBtn" type="button">잠그기</button>
     </div>
+  </div>
+
+  <div class="visitbar" id="visitbar" role="status" aria-live="polite"
+       title="방문자 수 — 누르면 새로 고침">
+    <span class="v-line">
+      <span class="v-item v-key">방문자</span>
+      <span class="v-sep">·</span>
+      <span class="v-item">오늘 <b id="vToday">–</b>명</span>
+      <span class="v-sep">·</span>
+      <span class="v-item">어제 <b id="vYest">–</b>명</span>
+      <span class="v-sep">·</span>
+      <span class="v-item">전체 <b id="vTotal">–</b>명</span>
+    </span>
+    <span class="v-ref" aria-hidden="true">↻</span>
   </div>
 
   <div class="tabs">
@@ -529,6 +563,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
     buildBoardSelects();
     if(!$('#date').value) $('#date').value=todayISO();
     loadList();
+    loadStats();
   }
   $('#lockForm').addEventListener('submit', async e=>{
     e.preventDefault();
@@ -566,6 +601,36 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
     $('#listWrap').classList.toggle('hide',isNew);
     showNotice('');
   }
+
+  /* ── 방문자 수 ─────────────────────────────────────── */
+  const STATS_API='https://satnam-guestbook.satnam-live.workers.dev/api/stats';
+  const vbar=$('#visitbar');
+  let statsBusy=false;
+  function setStat(el, n){ if(el) el.textContent=Number(n||0).toLocaleString('ko-KR'); }
+  async function loadStats(){
+    if(!vbar || statsBusy) return;
+    statsBusy=true; vbar.classList.add('loading');
+    try{
+      const r=await fetch(STATS_API,{cache:'no-store'});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const d=await r.json();
+      if(!d || d.ok!==true) throw new Error('bad');
+      setStat($('#vToday'), d.today);
+      setStat($('#vYest'), d.yesterday);
+      setStat($('#vTotal'), d.total);
+      vbar.dataset.ok='1';
+      vbar.title='방문자 수 — 누르면 새로 고침';
+    }catch(err){
+      // 못 불러와도 글 쓰는 데는 지장이 없으니 조용히 둔다.
+      if(vbar.dataset.ok!=='1'){
+        $('#vToday').textContent='–'; $('#vYest').textContent='–'; $('#vTotal').textContent='–';
+        vbar.title='방문자 수를 불러오지 못했습니다 — 눌러서 다시 시도';
+      }
+    }finally{
+      statsBusy=false; vbar.classList.remove('loading');
+    }
+  }
+  if(vbar) vbar.addEventListener('click', loadStats);
 
   /* ── 게시판 고르기 ──────────────────────────────────── */
   function buildBoardSelects(){
