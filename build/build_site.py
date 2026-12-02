@@ -478,6 +478,7 @@ guestbook_body = f"""
     </form>
 
     <div class="gb-list-head"><h2>남겨 주신 인사</h2><span class="n" id="gb-count"></span></div>
+    <p class="gb-list-msg" id="gb-list-msg" aria-live="polite"></p>
     <ul class="gb-list" id="gb-list"></ul>
     <p class="gb-empty" id="gb-empty" hidden>아직 남겨 주신 인사가 없습니다. 첫 인사를 남겨 보세요.</p>
     <div class="gb-more-wrap"><button class="gb-more" id="gb-more" type="button" hidden>인사 더 보기</button></div>
@@ -485,12 +486,12 @@ guestbook_body = f"""
   </div>
 </main>
 <script>window.GB_API = "{GUESTBOOK_API}";</script>
-<script src="js/guestbook.js?v=2"></script>
+<script src="js/guestbook.js?v=3"></script>
 """
 write('guestbook.html', page('', '손님 인사 — 생활의 단편',
     '생활의 단편에 들른 손님들이 로그인 없이 이름과 인사말을 남기는 방명록입니다.',
     guestbook_body, active='guestbook', canonical='guestbook.html',
-    extra_head='<link rel="stylesheet" href="css/guestbook.css?v=2">'))
+    extra_head='<link rel="stylesheet" href="css/guestbook.css?v=3">'))
 
 # ---------------------------------------------------------------- 소개
 about_body = f"""

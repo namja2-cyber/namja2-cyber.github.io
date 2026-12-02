@@ -29,6 +29,15 @@
     el.className = 'gb-msg' + (kind ? ' ' + kind : '');
   }
 
+  var listMsgTimer = null;
+  function listMsg(text) {
+    var el = $('gb-list-msg');
+    if (!el) return;
+    el.textContent = text || '';
+    if (listMsgTimer) clearTimeout(listMsgTimer);
+    if (text) listMsgTimer = setTimeout(function () { el.textContent = ''; }, 5000);
+  }
+
   function itemHtml(it) {
     return '<li class="gb-item" data-id="' + esc(it.id) + '">' +
       '<div class="gb-who"><b>' + esc(it.name) + '</b><span class="gb-when">' + esc(when(it.at)) + '</span>' +
@@ -204,7 +213,7 @@
             if (count) count.textContent = state.total ? state.total + '개의 인사' : '';
             var empty = $('gb-empty');
             if (empty) empty.hidden = state.total > 0;
-            msg('글을 지웠습니다.', 'ok');
+            listMsg('글을 지웠습니다.');
           } else {
             note.textContent = (d && d.error) || '지우지 못했습니다.';
           }
