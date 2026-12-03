@@ -10,7 +10,7 @@ CONTENT = os.path.join(REPO, 'content', 'posts')
 BASE_URL = 'https://namja2-cyber.github.io'
 
 # 그대로 복사해 넣을 정적 자산 (저장소 뿌리에 있다)
-ASSETS = ['css', 'js', 'fonts', 'images', 'img', 'files', 'memo']
+ASSETS = ['css', 'js', 'fonts', 'images', 'img', 'files', 'memo', 'shorts']
 ASSET_FILES = ['favicon.svg']
 
 BOARDS = {
