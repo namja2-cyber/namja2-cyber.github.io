@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="비밀 메모장">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3eb279"/><stop offset="1" stop-color="#208558"/>
+  </linearGradient></defs>
+  <rect width="512" height="512" rx="112" fill="url(#g)"/>
+  <g fill="#fff">
+    <path d="M170 268v-52a86 86 0 0 1 172 0v52h-42v-52a44 44 0 0 0-88 0v52z"/>
+    <rect x="136" y="250" width="240" height="192" rx="40"/>
+  </g>
+  <circle cx="256" cy="330" r="24" fill="#208558"/>
+  <rect x="245" y="330" width="22" height="62" rx="11" fill="#208558"/>
+</svg>
