@@ -497,9 +497,15 @@
 
   function parseMemoDateTime(title, body){
     var txt = ((title || '') + ' ' + (body || '')).trim();
-    var hasDT = /(\d{1,2}\s*월\s*\d{1,2}\s*일|\d{1,2}\/\d{1,2}|오늘|내일|모레|글피|\d{1,2}\s*시(\s*\d{1,2}\s*분)?|\d{1,2}:\d{2}|오전\s*\d{1,2}|오후\s*\d{1,2})/.test(txt);
+    var mRel = txt.match(/(\d+)\s*(시간|분)\s*(후|뒤)/);
+    var hasDT = !!mRel || /(\d{1,2}\s*월\s*\d{1,2}\s*일|\d{1,2}\/\d{1,2}|오늘|내일|모레|글피|\d{1,2}\s*시(\s*\d{1,2}\s*분)?|\d{1,2}:\d{2}|오전\s*\d{1,2}|오후\s*\d{1,2})/.test(txt);
     if(!hasDT) return null;
     var now = new Date();
+    if(mRel){
+      var n = parseInt(mRel[1], 10);
+      var ms = (mRel[2] === '시간' ? n * 3600000 : n * 60000);
+      return new Date(now.getTime() + ms);
+    }
     var d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 0, 0);
     var dateFound = false;
     var mMD = txt.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/) || txt.match(/(\d{1,2})\/(\d{1,2})/);
