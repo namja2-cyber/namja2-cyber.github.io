@@ -14,7 +14,8 @@ build/build_site.py                  ← content/ 를 읽어 _site/ 에 HTML 을
 admin/index.html                     ← 숨은 글쓰기 화면 (https://namja2-cyber.github.io/admin/)
 css/ js/ fonts/ images/ img/ files/  ← 그대로 배포되는 자산 (사진은 img/, 첨부는 files/)
 .github/workflows/deploy.yml         ← 푸시되면 짓고 배포
-robots.txt                           ← /admin/ 은 검색 로봇에게 감춤 (빌드 때 자동 생성)
+robots.txt                       ← 일반 페이지는 열고 /admin/·/memo/ 만 막음 (빌드 때 자동 생성)
+sitemap.xml                      ← 검색엔진에 보일 공개 페이지 목록 (빌드 때 자동 생성 — /admin/·/memo/·404.html 제외)
 ```
 
 - 게시판 키: `satnam3` 남자의 낙서 · `satnam2` 남자의 요리 · `gallery` 테마갤러리 ·
@@ -32,7 +33,7 @@ python3 build/build_site.py          # _site/ 에 짓는다 (SITE_OUT 로 위치
 
 ## 관리자 화면
 
-`/admin/` — 대문·메뉴·게시판 어디에도 링크가 없습니다. `noindex, nofollow` 이고
+`/admin/` — 대문·메뉴·게시판 어디에도 링크가 없습니다. `noindex, nofollow, noarchive, nosnippet` 이고
 `robots.txt` 에서도 막혀 있습니다. GitHub 의 **관리자 열쇠**(Fine-grained token,
 이 저장소의 Contents Read and write 만)를 한 번 넣으면 그 브라우저(localStorage)에
 기억되어 다음부터는 바로 열립니다.

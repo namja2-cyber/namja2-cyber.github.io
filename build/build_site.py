@@ -178,6 +178,14 @@ def write(path, content):
     os.makedirs(os.path.dirname(full), exist_ok=True)
     open(full, 'w', encoding='utf-8').write(content)
 
+# 검색엔진에 보일 공개 페이지 목록 — sitemap.xml 은 이 목록으로 짓는다.
+# 관리자 화면(/admin/)과 비밀 메모장(/memo/), 404.html 은 여기에 넣지 않는다.
+SITEMAP = []
+site_lastmod = latest[0]['date'][:10] if latest else datetime.date.today().isoformat()
+
+def sitemap_add(path, lastmod, freq, pri):
+    SITEMAP.append(dict(path=path, lastmod=lastmod or site_lastmod, freq=freq, pri=pri))
+
 # ---------------------------------------------------------------- 대문
 feature_photos = [117, 116, 111, 109, 99, 88]
 gmap = {p['no']: p for p in by_board['gallery']}
@@ -252,6 +260,7 @@ home_body = f"""
 write('index.html', page('', '생활의 단편 — 남자2의 낙서장',
     '2002년부터 이어 온 남자의 기록, 생활의 단편. 밥장사하며 지나온 날들과 주방, 카메라에 담은 풍경과 사람들, 오래된 손님들의 이야기를 모았습니다.',
     home_body, canonical='index.html'))
+sitemap_add('index.html', site_lastmod, 'daily', '1.0')
 
 # ---------------------------------------------------------------- 게시판 목록
 PAGE_SIZE = 25
@@ -330,6 +339,7 @@ for key in ORDER:
         fname = f"board/{b['file']}.html" if pg == 1 else f"board/{b['file']}-{pg}.html"
         write(fname, page('../', title, f"{b['name']} — {b['desc']}", body, active=key,
                           canonical=fname))
+        sitemap_add(fname, items[0]['date'][:10] if items else site_lastmod, 'weekly', '0.8')
 
 # ---------------------------------------------------------------- 글
 def fmt_size(n):
@@ -407,6 +417,7 @@ for key in ORDER:
 </main>"""
         write(p['url'], page(root, f"{p['title']} — {b['name']}", meta_desc, body, active=key,
                              canonical=p['url'], og_image=p['imgs'][0]['url'].replace('../', '') if p['imgs'] else None))
+        sitemap_add(p['url'], p['date'][:10], 'monthly', '0.6')
 
 # ---------------------------------------------------------------- 전체 글
 years = {}
@@ -429,6 +440,7 @@ archive_body = f"""
   {''.join(year_blocks)}
 </main>"""
 write('archive.html', page('', '전체 글 — 생활의 단편', f"생활의 단편에 남긴 글 {len(posts)}편을 연도별로 모았습니다.", archive_body, active='archive', canonical='archive.html'))
+sitemap_add('archive.html', site_lastmod, 'weekly', '0.7')
 
 # ---------------------------------------------------------------- 검색
 search_body = """
@@ -449,6 +461,7 @@ search_body = """
 <script src="js/search.js"></script>
 """
 write('search.html', page('', '찾기 — 생활의 단편', '생활의 단편의 글을 제목과 본문으로 찾아봅니다.', search_body, active='search', canonical='search.html'))
+sitemap_add('search.html', site_lastmod, 'monthly', '0.3')
 
 # ---------------------------------------------------------------- 손님 인사(방명록)
 guestbook_body = f"""
@@ -512,6 +525,7 @@ write('guestbook.html', page('', '손님 인사 — 생활의 단편',
     '생활의 단편에 들른 손님들이 로그인 없이 이름과 인사말을 남기는 방명록입니다.',
     guestbook_body, active='guestbook', canonical='guestbook.html',
     extra_head='<link rel="stylesheet" href="css/guestbook.css?v=3">'))
+sitemap_add('guestbook.html', site_lastmod, 'weekly', '0.5')
 
 # ---------------------------------------------------------------- 소개
 about_body = f"""
@@ -532,6 +546,7 @@ about_body = f"""
   </div>
 </main>"""
 write('about.html', page('', '이 홈페이지에 대하여 — 생활의 단편', '2002년부터 이어 온 남자2의 낙서장, 생활의 단편을 소개합니다.', about_body, canonical='about.html'))
+sitemap_add('about.html', site_lastmod, 'monthly', '0.5')
 
 # ---------------------------------------------------------------- 404
 notfound = """
@@ -566,11 +581,29 @@ admin_src = os.path.join(REPO, 'admin')
 if os.path.isdir(admin_src):
     shutil.copytree(admin_src, os.path.join(SITE, 'admin'), dirs_exist_ok=True)
 
-# 검색 로봇: 관리자 화면은 긁지 말 것
+# 검색 로봇 안내 (robots.txt) — 일반 페이지는 모두 열고, 관리자 화면과 비밀 메모장만 막는다.
 with open(os.path.join(SITE, 'robots.txt'), 'w', encoding='utf-8') as f:
     f.write('# 생활의 단편\n'
             'User-agent: *\n'
-            'Disallow: /admin/\n')
+            'Allow: /\n'
+            'Disallow: /admin/\n'
+            'Disallow: /memo/\n'
+            '\n'
+            f'Sitemap: {BASE_URL}/sitemap.xml\n')
+
+# 사이트 지도 (sitemap.xml) — 대문·게시판·모든 글·공개 페이지. /admin/·/memo/·404.html 은 뺀다.
+rows = []
+for e in SITEMAP:
+    rows.append('  <url>\n'
+                f'    <loc>{esc(BASE_URL + "/" + e["path"])}</loc>\n'
+                f'    <lastmod>{e["lastmod"]}</lastmod>\n'
+                f'    <changefreq>{e["freq"]}</changefreq>\n'
+                f'    <priority>{e["pri"]}</priority>\n'
+                '  </url>')
+write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n'
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+      + '\n'.join(rows) + '\n</urlset>\n')
 
 print('posts', len(posts), 'pages built into', SITE)
+print('sitemap', len(SITEMAP), 'urls')
 print('counts', {BOARDS[k]['name']: len(by_board[k]) for k in ORDER})
