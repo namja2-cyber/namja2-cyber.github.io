@@ -106,6 +106,8 @@ def head(root, title, desc, extra='', og_image=None, canonical=None):
 <meta property="og:image" content="{ogimg}">
 <meta property="og:site_name" content="생활의 단편">
 <meta name="theme-color" content="#f6f0e3">
+<meta name="google-site-verification" content="skXGhlZaKmRrqUxt45nP1u6puwdsmAi8yt7RIaSzqF8">
+<meta name="naver-site-verification" content="ead86a111e8d279d0c57f8be4c1a7373e1ada2e5">
 <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{root}css/fonts.css">
 <link rel="stylesheet" href="{root}css/site.css">{can}{extra}
