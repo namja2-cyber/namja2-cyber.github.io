@@ -1,7 +1,7 @@
 {
   "name": "미니피망",
   "short_name": "미니피망",
-  "description": "OpenRouter 무료 모델로 대화하는 미니피망 — 열쇠만 넣으면 돈이 들지 않는 AI 채팅",
+  "description": "구글 Gemini 실시간 검색과 OpenRouter 무료 모델로 대화하는 미니피망 — 열쇠만 넣으면 오늘 것도 찾아 답합니다",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>미니피망</title>
-<meta name="description" content="OpenRouter 무료 모델로 대화하는 미니피망 — 열쇠만 넣으면 돈이 들지 않는 AI 채팅.">
+<meta name="description" content="구글 Gemini 실시간 검색과 OpenRouter 무료 모델로 대화하는 미니피망 — 열쇠만 넣으면 오늘 것도 찾아 답합니다.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#3D9956">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -76,6 +76,7 @@ button{font-family:inherit}
 @media (prefers-color-scheme: dark){ .banner{color:#9FE0B4} }
 .banner .wrap{padding-top:9px; padding-bottom:9px}
 .banner .dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex:0 0 auto}
+.banner .txt{flex:1; min-width:0}
 .banner .arrow{margin-left:auto; font-weight:700}
 .banner[hidden]{display:none}
 
@@ -129,6 +130,26 @@ main{flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:1
 .dots i:nth-child(3){animation-delay:.32s}
 @keyframes bl{0%,60%,100%{opacity:.28; transform:translateY(0)} 30%{opacity:1; transform:translateY(-2px)}}
 .tsec{font-size:11.5px; color:var(--muted); margin-left:8px}
+
+/* ── 참고 출처 ── */
+.srcs{
+  margin-top:7px; display:flex; flex-direction:column; gap:6px;
+  padding:9px 11px; border:1px dashed var(--line); border-radius:12px; background:var(--card);
+}
+.srcs .sh{display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--muted); font-weight:600}
+.srcs .sh .copy{margin-left:auto}
+.srcchips{display:flex; flex-wrap:wrap; gap:5px}
+.srcchip{
+  display:inline-flex; align-items:center; gap:5px; max-width:100%;
+  font-size:12px; font-weight:600; line-height:1.3; text-decoration:none;
+  color:var(--green-2); background:var(--green-l); border:1px solid var(--green-soft);
+  border-radius:999px; padding:4px 10px 4px 8px; overflow:hidden;
+}
+.srcchip b{font-size:10.5px; opacity:.75; font-weight:800}
+.srcchip span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:min(62vw,300px)}
+@media (prefers-color-scheme: dark){ .srcchip{color:#AEE6C0} }
+.gsug{margin-top:2px; overflow:hidden; border-radius:10px}
+.gsug *{max-width:100% !important}
 
 /* ── 처음 화면 ── */
 .hello{text-align:center; padding:18px 6px 6px}
@@ -220,6 +241,24 @@ textarea{resize:vertical; line-height:1.6}
 .divider{height:1px; background:var(--line); margin:0}
 .sheet-foot{font-size:11.5px; color:var(--muted); text-align:center}
 
+/* 엔진 고르기 (탭) */
+.seg{display:flex; gap:6px; background:var(--bg); border:1px solid var(--line); padding:5px; border-radius:14px}
+.seg button{
+  flex:1 1 0; appearance:none; border:0; background:transparent; color:var(--muted);
+  font-size:13px; font-weight:700; padding:9px 6px; border-radius:10px; cursor:pointer; line-height:1.3;
+}
+.seg button small{display:block; font-size:10.5px; font-weight:600; opacity:.8; margin-top:2px}
+.seg button.on{background:var(--card); color:var(--green-2); box-shadow:var(--shadow)}
+@media (prefers-color-scheme: dark){ .seg button.on{color:#AEE6C0} }
+/* 체크 상자 */
+.check{
+  display:flex; align-items:flex-start; gap:9px; padding:11px 12px;
+  border:1px solid var(--line); border-radius:12px; background:var(--bg); cursor:pointer;
+}
+.check input{width:18px; height:18px; margin:2px 0 0; accent-color:var(--green); flex:0 0 auto}
+.check .ct{display:block; font-size:13.5px; font-weight:600; line-height:1.45}
+.check .cs{display:block; font-size:12px; font-weight:400; color:var(--muted); line-height:1.5; margin-top:3px}
+
 /* ── 알림 ── */
 .toast{
   position:fixed; left:50%; bottom:calc(88px + env(safe-area-inset-bottom)); transform:translate(-50%,14px);
@@ -248,7 +287,7 @@ textarea{resize:vertical; line-height:1.6}
     <span class="mark" aria-hidden="true">ㅍ</span>
     <div class="brand">
       <h1>미니피망</h1>
-      <p class="sub" id="modelSub">자동 · 무료 모델</p>
+      <p class="sub" id="modelSub">Gemini 2.5 Flash · 🌐 구글 검색 켜짐</p>
     </div>
     <div class="tools">
       <button class="icon-btn" id="btnNew" type="button" title="새 대화"><span class="g">＋</span><span class="lbl">새 대화</span></button>
@@ -258,7 +297,7 @@ textarea{resize:vertical; line-height:1.6}
 </div>
 
 <div class="banner" id="keyBanner" hidden>
-  <div class="wrap"><span class="dot"></span><span>OpenRouter 열쇠를 넣으면 바로 시작합니다 — 1분이면 됩니다</span><span class="arrow">›</span></div>
+  <div class="wrap"><span class="dot"></span><span class="txt" id="bannerText">구글 AI Studio 열쇠를 넣으면 실시간 검색까지 바로 됩니다 — 2분이면 됩니다</span><span class="arrow">›</span></div>
 </div>
 
 <main id="chat">
@@ -293,7 +332,46 @@ textarea{resize:vertical; line-height:1.6}
   </div>
   <div class="sheet-body">
 
-    <div class="field" id="fKey">
+    <div class="field">
+      <h3>어떤 엔진으로 답할까요</h3>
+      <div class="seg" role="tablist">
+        <button type="button" id="tabGemini" role="tab" aria-selected="true" class="on">🔍 구글 Gemini<small>실시간 검색 · 추천</small></button>
+        <button type="button" id="tabOR" role="tab" aria-selected="false">🤖 OpenRouter<small>무료 키 · 검색 없음</small></button>
+      </div>
+    </div>
+
+    <!-- ── 구글 Gemini ── -->
+    <div class="field" id="paneGemini">
+      <label for="gKeyInput">구글 AI Studio 열쇠 (API 키)</label>
+      <div class="key-row">
+        <input id="gKeyInput" type="password" placeholder="AIza..." autocomplete="off" spellcheck="false">
+        <button class="btn mini" id="gKeyShow" type="button">보기</button>
+      </div>
+      <p class="hint">발급은 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> 에서 — 구글 로그인하고 <b>API 키 만들기(Create API key)</b>를 누르면 <b>AIza…</b> 열쇠가 나옵니다. 무료 한도 안에서는 돈이 들지 않습니다.</p>
+      <p class="hint">열쇠는 이 브라우저에만 저장되고, 답을 받을 때 구글로만 갑니다. 홈페이지 파일에는 적혀 있지 않습니다.</p>
+      <div class="row-btns">
+        <button class="btn" id="gKeySave" type="button">열쇠 저장</button>
+        <button class="btn ghost" id="gKeyCheck" type="button">연결 확인</button>
+        <button class="btn ghost" id="gKeyDel" type="button">지우기</button>
+      </div>
+      <p class="status" id="gKeyStatus"></p>
+    </div>
+
+    <div class="field" id="paneGeminiModel">
+      <label for="gModelSel">모델</label>
+      <select id="gModelSel"></select>
+      <input id="gModelCustom" type="text" placeholder="예: gemini-2.5-pro" spellcheck="false" autocomplete="off" hidden>
+      <label class="check" for="gSearchChk">
+        <input id="gSearchChk" type="checkbox" checked>
+        <span class="ct">🌐 구글 실시간 검색 사용
+          <span class="cs">켜 두면 날씨·뉴스·맛집처럼 ‘지금’ 것이 필요한 질문을 구글에서 찾아 답하고, 답변 아래에 참고 출처를 붙입니다.</span>
+        </span>
+      </label>
+      <p class="hint">무료 한도는 분당·하루 단위로 있어, 한도를 넘으면 ‘잠시 뒤 다시’ 안내가 나옵니다.</p>
+    </div>
+
+    <!-- ── OpenRouter ── -->
+    <div class="field" id="paneOR" hidden>
       <label for="keyInput">OpenRouter 열쇠 (API 키)</label>
       <div class="key-row">
         <input id="keyInput" type="password" placeholder="sk-or-v1-..." autocomplete="off" spellcheck="false">
@@ -309,15 +387,13 @@ textarea{resize:vertical; line-height:1.6}
       <p class="status" id="keyStatus"></p>
     </div>
 
-    <div class="divider"></div>
-
-    <div class="field">
+    <div class="field" id="paneORModel" hidden>
       <label for="modelSel">모델</label>
       <select id="modelSel"></select>
       <input id="modelCustom" type="text" placeholder="예: mistralai/mistral-small-3.2-24b-instruct:free" spellcheck="false" autocomplete="off" hidden>
       <div class="row-btns"><button class="btn ghost" id="modelRefresh" type="button">무료 모델 목록 새로 고치기</button></div>
       <p class="status" id="modelStatus"></p>
-      <p class="hint"><b>자동</b>은 그때그때 무료 모델 중에서 골라 줍니다. 무료 모델은 하루 횟수 한도가 있어, 한도를 다 쓰면 ‘잠시 뒤 다시’ 안내가 나옵니다.</p>
+      <p class="hint">OpenRouter는 <b>인터넷 검색을 하지 못합니다</b>(검색까지 원하면 위의 구글 Gemini를 쓰세요). 무료 모델은 하루 횟수 한도가 있어, 한도를 다 쓰면 ‘잠시 뒤 다시’ 안내가 나옵니다.</p>
     </div>
 
     <div class="divider"></div>
@@ -326,7 +402,7 @@ textarea{resize:vertical; line-height:1.6}
       <label for="sysInput">미니피망 성격 (시스템 프롬프트)</label>
       <textarea id="sysInput" rows="5" spellcheck="false"></textarea>
       <div class="row-btns"><button class="btn ghost" id="sysReset" type="button">기본값으로</button></div>
-      <p class="hint">여기를 고치면 말투와 역할이 바뀝니다. 예: “너는 하동 치킨집 사장님의 비서야.”</p>
+      <p class="hint">여기를 고치면 말투와 역할이 바뀝니다. 두 엔진에 똑같이 쓰입니다. 예: “너는 하동 치킨집 사장님의 비서야.”</p>
     </div>
 
     <div class="divider"></div>
@@ -343,7 +419,7 @@ textarea{resize:vertical; line-height:1.6}
     </div>
 
     <div class="divider"></div>
-    <p class="sheet-foot">미니피망 · OpenRouter 무료 모델로 답합니다</p>
+    <p class="sheet-foot">미니피망 · 구글 Gemini(실시간 검색) 또는 OpenRouter 무료 모델로 답합니다</p>
   </div>
 </section>
 
@@ -353,13 +429,32 @@ textarea{resize:vertical; line-height:1.6}
 (function(){
   "use strict";
 
-  var LS = {key:"mpk.apikey", model:"mpk.model", custom:"mpk.custom", sys:"mpk.sys", msgs:"mpk.msgs", models:"mpk.models"};
-  var DEFAULT_MODEL = "openrouter/free";
+  /* ── 저장 자리 ── */
+  var LS = {
+    engine:"mp_engine",
+    gkey:"mp_gemini_key", gmodel:"mp_gemini_model", gcustom:"mp_gemini_custom", gsearch:"mp_gemini_search",
+    key:"mpk.apikey", model:"mpk.model", custom:"mpk.custom",
+    sys:"mpk.sys", msgs:"mpk.msgs", models:"mpk.models"
+  };
+
+  var GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta";
+  var DEFAULT_G_MODEL = "gemini-2.5-flash";
+  var GEMINI_LABELS = {
+    "gemini-2.5-flash":"Gemini 2.5 Flash",
+    "gemini-2.5-flash-lite":"Gemini 2.5 Flash Lite",
+    "gemini-2.5-pro":"Gemini 2.5 Pro"
+  };
+  var GEMINI_PRESETS = [
+    {v:"gemini-2.5-flash", t:"Gemini 2.5 Flash — 검색에 강하고 빠름 (기본)"},
+    {v:"gemini-2.5-flash-lite", t:"Gemini 2.5 Flash Lite — 가장 가볍고 빠름"}
+  ];
+
+  var DEFAULT_MODEL = "google/gemma-4-26b-a4b-it:free";
   var OPENROUTER = "https://openrouter.ai/api/v1/chat/completions";
   var REFERER = "https://namja2-cyber.github.io/mini-pickle/";
   // 2026-12 기준 살아 있는 OpenRouter 무료 모델들(‘무료 모델 새로 고치기’로 갱신 가능)
   var FREE_PRESETS = [
-    {v:"google/gemma-4-31b-it:free", t:"Gemma 4 31B · 구글 (튼튼한 기본)"},
+    {v:"google/gemma-4-31b-it:free", t:"Gemma 4 31B · 구글 (튼튼함)"},
     {v:"google/gemma-4-26b-a4b-it:free", t:"Gemma 4 26B · 구글 (빠른 편)"},
     {v:"liquid/lfm-3-1.7b:free", t:"LFM3 1.7B · 아주 빠름 (짧은 답)"},
     {v:"nvidia/nemotron-3-ultra-550b-a55b:free", t:"Nemotron 3 Ultra · 추론형 (느릴 수 있음)"},
@@ -374,7 +469,14 @@ textarea{resize:vertical; line-height:1.6}
 
   var MAX_KEEP = 200;      // 저장해 두는 대화 수
   var MAX_SEND = 24;       // 모델에 보내는 최근 대화 수
-  var state = {key:"", model:DEFAULT_MODEL, custom:"", sys:DEFAULT_SYS, msgs:[]};
+  var MAX_OUT_GEMINI = 2048;
+
+  var state = {
+    engine:"gemini",
+    gkey:"", gmodel:DEFAULT_G_MODEL, gcustom:"", gsearch:true,
+    key:"", model:DEFAULT_MODEL, custom:"",
+    sys:DEFAULT_SYS, msgs:[]
+  };
   var busy = false, secTimer = null, sec = 0;
 
   var $ = function(id){ return document.getElementById(id); };
@@ -386,6 +488,13 @@ textarea{resize:vertical; line-height:1.6}
   function del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 
   function load(){
+    var e = get(LS.engine);
+    if(e === "gemini" || e === "openrouter") state.engine = e;
+    var gk = get(LS.gkey); if(gk) state.gkey = gk;
+    var gm = get(LS.gmodel); if(gm) state.gmodel = gm;
+    var gc = get(LS.gcustom); if(gc) state.gcustom = gc;
+    var gs = get(LS.gsearch); if(gs !== null) state.gsearch = (gs !== "0");
+
     var k = get(LS.key); if(k) state.key = k;
     var m = get(LS.model); if(m) state.model = m;
     var c = get(LS.custom); if(c) state.custom = c;
@@ -393,7 +502,7 @@ textarea{resize:vertical; line-height:1.6}
     try{
       var raw = get(LS.msgs);
       if(raw){ var arr = JSON.parse(raw); if(Array.isArray(arr)) state.msgs = arr.filter(function(x){ return x && x.role && typeof x.text === "string"; }); }
-    }catch(e){ state.msgs = []; }
+    }catch(e2){ state.msgs = []; }
   }
   function saveMsgs(){
     if(state.msgs.length > MAX_KEEP) state.msgs = state.msgs.slice(-MAX_KEEP);
@@ -423,6 +532,110 @@ textarea{resize:vertical; line-height:1.6}
     return out;
   }
 
+  /* ── 엔진 ── */
+  function isGemini(){ return state.engine === "gemini"; }
+  function geminiModel(){
+    if(state.gmodel === "__custom__") return (state.gcustom || "").trim() || DEFAULT_G_MODEL;
+    return state.gmodel || DEFAULT_G_MODEL;
+  }
+  function gModelLabel(){
+    var v = geminiModel();
+    return GEMINI_LABELS[v] || v;
+  }
+  function activeKey(){ return isGemini() ? state.gkey : state.key; }
+
+  function currentModel(){
+    if(state.model === "__custom__") return (state.custom || "").trim() || DEFAULT_MODEL;
+    return state.model || DEFAULT_MODEL;
+  }
+  function savedModels(){
+    try{
+      var arr = JSON.parse(get(LS.models) || "null");
+      if(Array.isArray(arr) && arr.length) return arr.filter(function(m){ return m && m.v && m.t; });
+    }catch(e){}
+    return null;
+  }
+  function presetList(){
+    var list = [{v:DEFAULT_MODEL, t:"자동 · 무료 모델 중에서 골라 줌"}];
+    var free = savedModels() || FREE_PRESETS;
+    free.forEach(function(m){ if(m.v !== DEFAULT_MODEL && list.every(function(x){ return x.v !== m.v; })) list.push(m); });
+    list.push({v:"__custom__", t:"직접 입력…"});
+    return list;
+  }
+  function orModelShort(){
+    if(state.model === "__custom__"){
+      var c = (state.custom || "").trim();
+      return c || "직접 입력";
+    }
+    var list = presetList();
+    for(var i = 0; i < list.length; i++){
+      if(list[i].v === state.model) return String(list[i].t).split(" ·")[0];
+    }
+    return state.model;
+  }
+  function engineSub(){
+    if(isGemini()) return gModelLabel() + (state.gsearch ? " · 🌐 구글 검색 켜짐" : " · 검색 꺼짐");
+    return "OpenRouter · " + orModelShort() + " · 검색 없음";
+  }
+  function fillGeminiModels(){
+    var sel = $("gModelSel");
+    sel.innerHTML = "";
+    GEMINI_PRESETS.forEach(function(p){
+      var o = document.createElement("option");
+      o.value = p.v; o.textContent = p.t;
+      sel.appendChild(o);
+    });
+    var custom = document.createElement("option");
+    custom.value = "__custom__"; custom.textContent = "직접 입력…";
+    sel.appendChild(custom);
+    var known = GEMINI_PRESETS.some(function(p){ return p.v === state.gmodel; });
+    if(!known && state.gmodel !== "__custom__"){
+      if(state.gmodel) state.gcustom = state.gmodel;
+      state.gmodel = "__custom__";
+    }
+    sel.value = state.gmodel;
+    $("gModelCustom").hidden = state.gmodel !== "__custom__";
+    $("gModelCustom").value = state.gcustom || "";
+  }
+  function fillModels(){
+    var sel = $("modelSel");
+    var list = presetList();
+    sel.innerHTML = "";
+    list.forEach(function(p){
+      var o = document.createElement("option");
+      o.value = p.v; o.textContent = p.t;
+      sel.appendChild(o);
+    });
+    var known = list.some(function(p){ return p.v === state.model; });
+    if(!known){
+      // 저장된 모델 ID가 목록에 없으면 ‘직접 입력’으로 되살린다
+      if(state.model) state.custom = state.model;
+      state.model = "__custom__";
+    }
+    sel.value = state.model;
+    $("modelCustom").hidden = state.model !== "__custom__";
+    $("modelCustom").value = state.custom || "";
+  }
+
+  function refreshUI(){
+    var g = isGemini();
+    var pom = ["paneGemini", "paneGeminiModel"], por = ["paneOR", "paneORModel"];
+    pom.forEach(function(id){ $(id).hidden = !g; });
+    por.forEach(function(id){ $(id).hidden = g; });
+    $("tabGemini").classList.toggle("on", g);
+    $("tabOR").classList.toggle("on", !g);
+    $("tabGemini").setAttribute("aria-selected", g ? "true" : "false");
+    $("tabOR").setAttribute("aria-selected", g ? "false" : "true");
+    $("modelSub").textContent = engineSub();
+    $("keyBanner").hidden = !!activeKey();
+    $("bannerText").textContent = g
+      ? "구글 AI Studio 열쇠를 넣으면 실시간 검색까지 바로 됩니다 — 2분이면 됩니다"
+      : "OpenRouter 열쇠를 넣으면 바로 시작합니다 — 1분이면 됩니다";
+    $("input").placeholder = g
+      ? "미니피망에게 물어보세요 — 구글에서 찾아 답합니다"
+      : "미니피망에게 무엇이든 물어보세요";
+  }
+
   /* ── 화면 ── */
   function render(){
     stream.innerHTML = "";
@@ -434,32 +647,86 @@ textarea{resize:vertical; line-height:1.6}
   function hello(){
     var d = document.createElement("div");
     d.className = "hello";
-    var hasKey = !!state.key;
+    var hasKey = !!activeKey();
+    var g = isGemini();
+    var intro;
+    if(hasKey){
+      intro = g
+        ? "구글 Gemini로 답하는 미니피망이에요. 날씨·뉴스·맛집처럼 지금 것이 궁금하면 구글에서 찾아 답하고, 답 아래에 출처도 붙여 드립니다."
+        : "OpenRouter 무료 모델로 답하는 미니피망이에요. 오늘은 뭘 도와드릴까요?";
+    } else {
+      intro = g
+        ? "구글 AI Studio 열쇠만 넣으면 피클 사용량(밥) 들이지 않고, 실시간 구글 검색까지 붙여서 대화할 수 있습니다. 열쇠는 무료로 발급받습니다."
+        : "OpenRouter 열쇠만 넣으면 피클 사용량(밥) 들이지 않고 대화할 수 있습니다. 열쇠는 무료로 발급받고, 무료 모델은 돈이 들지 않아요.";
+    }
     d.innerHTML =
       '<div class="mark" aria-hidden="true">ㅍ</div>' +
       "<h2>" + (hasKey ? "형님, 부르셨습니까?" : "형님, 미니피망입니다!") + "</h2>" +
-      "<p>" + (hasKey
-        ? "무료 모델로 답하는 미니피망이에요. 오늘은 뭘 도와드릴까요?"
-        : "OpenRouter 열쇠만 넣으면 피클 사용량(밥) 들이지 않고 대화할 수 있습니다. 열쇠는 무료로 발급받고, 무료 모델은 돈이 들지 않아요.") +
-      "</p>" +
+      "<p>" + esc(intro) + "</p>" +
       '<div class="chips" id="chips"></div>';
     setTimeout(function(){
       var box = d.querySelector("#chips");
       if(!box) return;
-      var chips = hasKey
-        ? ["자기소개 해 줘", "형님 장사에 도움 될 아이디어 세 가지", "이 문장 다듬어 줘: ", "오늘 하루 응원 한마디"]
-        : ["OpenRouter 열쇠 넣는 법 알려 줘", "무료 모델은 뭐가 좋아?", "미니피망은 뭐야?"];
+      var chips;
+      if(!hasKey){
+        chips = g
+          ? ["구글 Gemini 열쇠 넣는 법 알려 줘", "무료로 검색까지 되는 게 맞아?", "미니피망은 뭐야?"]
+          : ["OpenRouter 열쇠 넣는 법 알려 줘", "무료 모델은 뭐가 좋아?", "미니피망은 뭐야?"];
+      } else if(g && state.gsearch){
+        chips = ["오늘 하동 날씨 어때?", "화개면 근처 맛집 알려 줘", "이 문장 다듬어 줘: ", "자기소개 해 줘"];
+      } else {
+        chips = ["자기소개 해 줘", "형님 장사에 도움 될 아이디어 세 가지", "이 문장 다듬어 줘: ", "오늘 하루 응원 한마디"];
+      }
       chips.forEach(function(t){
         var b = document.createElement("button");
         b.className = "chip"; b.type = "button";
-        b.innerHTML = t.indexOf("OpenRouter") >= 0 ? "<b>①</b> " + esc(t) : esc(t);
+        var isKeyChip = t.indexOf("열쇠 넣는 법") >= 0;
+        b.innerHTML = isKeyChip ? "<b>①</b> " + esc(t) : esc(t);
         b.onclick = function(){
-          if(t.indexOf("OpenRouter") >= 0){ openSheet("key"); return; }
+          if(isKeyChip){ openSheet("key"); return; }
           input.value = t; input.focus(); autoGrow(); updateSend();
         };
         box.appendChild(b);
       });
     }, 0);
+    return d;
+  }
+
+  function sourcesEl(m){
+    var d = document.createElement("div");
+    d.className = "srcs";
+    var h = document.createElement("div");
+    h.className = "sh";
+    var t = document.createElement("span");
+    t.textContent = "🌐 구글에서 찾은 출처";
+    h.appendChild(t);
+    var cp = document.createElement("button");
+    cp.type = "button"; cp.className = "copy"; cp.textContent = "주소 복사";
+    cp.onclick = function(){
+      copyText(m.sources.map(function(s){ return s.title + " — " + s.uri; }).join("\n"));
+    };
+    h.appendChild(cp);
+    d.appendChild(h);
+
+    var box = document.createElement("div");
+    box.className = "srcchips";
+    m.sources.forEach(function(s, i){
+      var a = document.createElement("a");
+      a.className = "srcchip";
+      a.href = s.uri; a.target = "_blank"; a.rel = "noopener noreferrer";
+      var n = document.createElement("b"); n.textContent = String(i + 1);
+      var sp = document.createElement("span"); sp.textContent = s.title || s.uri;
+      a.appendChild(n); a.appendChild(sp);
+      box.appendChild(a);
+    });
+    d.appendChild(box);
+
+    if(m.entry){
+      var e = document.createElement("div");
+      e.className = "gsug";
+      e.innerHTML = m.entry;
+      d.appendChild(e);
+    }
     return d;
   }
 
@@ -485,6 +752,10 @@ textarea{resize:vertical; line-height:1.6}
       var dt = document.createElement("span");
       dt.className = "detail"; dt.textContent = m.detail;
       b.appendChild(dt);
+    }
+
+    if(m.role === "assistant" && !m.bad && m.sources && m.sources.length){
+      col.appendChild(sourcesEl(m));
     }
 
     var meta = document.createElement("div");
@@ -569,56 +840,7 @@ textarea{resize:vertical; line-height:1.6}
     } else { fallback(); }
   }
 
-  /* ── 모델 ── */
-  function currentModel(){
-    if(state.model === "__custom__") return (state.custom || "").trim() || DEFAULT_MODEL;
-    return state.model || DEFAULT_MODEL;
-  }
-  function savedModels(){
-    try{
-      var arr = JSON.parse(get(LS.models) || "null");
-      if(Array.isArray(arr) && arr.length) return arr.filter(function(m){ return m && m.v && m.t; });
-    }catch(e){}
-    return null;
-  }
-  function presetList(){
-    var list = [{v:DEFAULT_MODEL, t:"자동 — 무료 모델 중에서 골라 줌 (기본)"}];
-    var free = savedModels() || FREE_PRESETS;
-    free.forEach(function(m){ if(m.v !== DEFAULT_MODEL) list.push(m); });
-    list.push({v:"__custom__", t:"직접 입력…"});
-    return list;
-  }
-  function modelLabel(){
-    if(state.model === "__custom__"){
-      var c = (state.custom || "").trim();
-      return c ? "직접 입력 · " + c : "직접 입력 · (모델 ID를 적어 주세요)";
-    }
-    var list = presetList();
-    for(var i = 0; i < list.length; i++) if(list[i].v === state.model) return list[i].t.replace(" (기본)", "");
-    return state.model;
-  }
-  function fillModels(){
-    var sel = $("modelSel");
-    var list = presetList();
-    sel.innerHTML = "";
-    list.forEach(function(p){
-      var o = document.createElement("option");
-      o.value = p.v; o.textContent = p.t;
-      sel.appendChild(o);
-    });
-    var known = list.some(function(p){ return p.v === state.model; });
-    if(!known){
-      // 저장된 모델 ID가 목록에 없으면 ‘직접 입력’으로 되살린다
-      if(state.model) state.custom = state.model;
-      state.model = "__custom__";
-    }
-    sel.value = state.model;
-    $("modelCustom").hidden = state.model !== "__custom__";
-    $("modelCustom").value = state.custom || "";
-    $("modelSub").textContent = modelLabel();
-  }
-
-  // OpenRouter에 지금 있는 무료 모델 목록을 받아 둔다(모델이 바뀌어도 계속 쓸 수 있게)
+  /* ── OpenRouter 무료 모델 목록 ── */
   async function refreshModels(){
     var st = $("modelStatus");
     st.textContent = "목록을 받는 중…"; st.className = "status";
@@ -640,26 +862,40 @@ textarea{resize:vertical; line-height:1.6}
   }
 
   /* ── 연결 상태 ── */
-  function setKeyStatus(text, kind){
-    var el = $("keyStatus");
+  function setStatus(id, text, kind){
+    var el = $(id);
     el.textContent = text || "";
     el.className = "status" + (kind ? " " + kind : "");
   }
-  function refreshKeyUI(){
-    $("keyBanner").hidden = !!state.key;
-    $("modelSub").textContent = modelLabel();
-  }
 
-  /* ── OpenRouter 호출 ── */
+  /* ── 요청에 보낼 대화 ── */
+  function recentMsgs(){
+    return state.msgs.filter(function(m){ return !m.bad; }).slice(-MAX_SEND);
+  }
   function buildMessages(){
     var msgs = [];
     var sys = (state.sys || "").trim();
     if(sys) msgs.push({role:"system", content:sys});
-    var recent = state.msgs.filter(function(m){ return !m.bad; }).slice(-MAX_SEND);
-    recent.forEach(function(m){ msgs.push({role: m.role === "user" ? "user" : "assistant", content: m.text}); });
+    recentMsgs().forEach(function(m){ msgs.push({role: m.role === "user" ? "user" : "assistant", content: m.text}); });
     return msgs;
   }
+  function buildContents(){
+    var out = [];
+    recentMsgs().forEach(function(m){
+      var role = m.role === "user" ? "user" : "model";
+      var t = (m.text || "").trim();
+      if(!t) return;
+      if(out.length && out[out.length - 1].role === role){
+        out[out.length - 1].parts[0].text += "\n\n" + t;
+      } else {
+        out.push({role: role, parts: [{text: t}]});
+      }
+    });
+    while(out.length && out[0].role !== "user") out.shift();
+    return out;
+  }
 
+  /* ── 오류를 한국어로 ── */
   function friendlyError(status, data){
     var m = (data && data.error && data.error.message) ? String(data.error.message) : "";
     if(status === 401) return ["열쇠가 맞지 않습니다. 설정에서 OpenRouter 열쇠를 다시 확인해 주세요.", m];
@@ -671,45 +907,148 @@ textarea{resize:vertical; line-height:1.6}
     return ["답을 받지 못했습니다.", m || ("HTTP " + status)];
   }
 
-  var INFLIGHT = null;
+  function geminiError(status, data){
+    var msg = "", code = "";
+    if(data && data.error){
+      msg = String(data.error.message || "");
+      code = String(data.error.status || "");
+      var ds = data.error.details || [];
+      for(var i = 0; i < ds.length; i++){
+        if(ds[i] && ds[i].reason) code = String(ds[i].reason);
+      }
+    }
+    var low = msg.toLowerCase();
+    if(status === 400){
+      if(code === "API_KEY_INVALID" || code === "API_KEY_EXPIRED" || low.indexOf("api key not valid") >= 0){
+        return ["열쇠가 맞지 않습니다. aistudio.google.com/apikey 에서 만든 열쇠를 다시 복사해 넣어 주세요.", msg];
+      }
+      if(low.indexOf("model") >= 0 && (low.indexOf("not found") >= 0 || low.indexOf("is not supported") >= 0)){
+        return ["그 이름의 모델을 쓸 수 없습니다. 설정에서 gemini-2.5-flash로 골라 주세요.", msg];
+      }
+      if(low.indexOf("tool") >= 0 || low.indexOf("google_search") >= 0 || low.indexOf("thinking") >= 0){
+        return ["이 모델이 지금 설정(구글 검색·생각하기)을 받지 않습니다. 설정에서 모델을 gemini-2.5-flash로 바꾸거나 검색을 꺼 보세요.", msg];
+      }
+      return ["구글이 요청을 받아 주지 않았습니다. 설정에서 모델을 gemini-2.5-flash로 바꿔 다시 보내 보세요.", msg];
+    }
+    if(status === 403){
+      return ["이 열쇠로는 쓸 수 없습니다. 키에 제한(HTTP 리퍼러)을 걸었다면 namja2-cyber.github.io 를 넣어 주세요.", msg];
+    }
+    if(status === 404) return ["그 모델을 찾을 수 없습니다. 설정에서 gemini-2.5-flash로 골라 주세요.", msg];
+    if(status === 429) return ["구글 무료 한도(분당·하루)를 다 썼습니다. 잠시 뒤에, 하루 한도라면 내일 다시 보내 주세요.", msg];
+    if(status === 503) return ["구글 쪽이 잠깐 붐빕니다. 조금 뒤 다시 보내 주세요.", msg];
+    if(status >= 500) return ["구글 쪽에 잠깐 문제가 생겼습니다. 조금 뒤 다시 보내 주세요.", msg];
+    return ["답을 받지 못했습니다.", msg || ("HTTP " + status)];
+  }
+
+  function extractSources(gm){
+    var out = [], seen = {};
+    if(!gm) return out;
+    var chunks = gm.groundingChunks || [];
+    for(var i = 0; i < chunks.length; i++){
+      var w = chunks[i] && chunks[i].web;
+      if(!w || !w.uri || seen[w.uri]) continue;
+      seen[w.uri] = 1;
+      var title = (w.title || w.domain || "").trim();
+      if(!title){
+        try{ title = new URL(w.uri).hostname.replace(/^www\./, ""); }catch(e){ title = w.uri; }
+      }
+      out.push({uri: w.uri, title: title});
+      if(out.length >= 8) break;
+    }
+    return out;
+  }
+
+  /* ── 구글 Gemini ── */
+  async function askGemini(controller){
+    var body = {
+      contents: buildContents(),
+      generationConfig: {temperature: 0.7, maxOutputTokens: MAX_OUT_GEMINI}
+    };
+    var sys = (state.sys || "").trim();
+    if(sys) body.system_instruction = {parts: [{text: sys}]};
+    if(state.gsearch) body.tools = [{google_search: {}}];
+
+    var url = GEMINI_BASE + "/models/" + encodeURIComponent(geminiModel()) + ":generateContent";
+    var res = await fetch(url, {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "x-goog-api-key": state.gkey},
+      body: JSON.stringify(body),
+      signal: controller.signal
+    });
+    var data = null;
+    try{ data = await res.json(); }catch(e){ data = null; }
+    if(!res.ok || (data && data.error)){
+      var pair = geminiError(res.status, data);
+      throw {msg: pair[0], detail: pair[1]};
+    }
+    var cand = (data && data.candidates && data.candidates[0]) || null;
+    if(!cand){
+      var br = data && data.promptFeedback && data.promptFeedback.blockReason;
+      throw {
+        msg: br ? "구글이 이 질문은 답하지 않기로 했습니다(" + br + "). 질문을 바꿔 보세요."
+                : "구글이 빈 답을 보냈습니다. 다시 보내 보시죠.",
+        detail: ""
+      };
+    }
+    var parts = (cand.content && cand.content.parts) || [];
+    var text = "";
+    parts.forEach(function(p){ if(p && !p.thought && typeof p.text === "string") text += p.text; });
+    text = text.trim();
+    if(!text){
+      var fr = cand.finishReason || "";
+      if(fr === "MAX_TOKENS") throw {msg:"답이 길어 잘렸습니다. 질문을 나눠 보내 주세요.", detail:""};
+      if(fr === "SAFETY" || fr === "PROHIBITED_CONTENT" || fr === "RECITATION"){
+        throw {msg:"구글이 이 답을 막았습니다(" + fr + "). 질문을 바꿔 보세요.", detail:""};
+      }
+      throw {msg:"답이 비어 왔습니다. 다시 보내 보시죠.", detail: fr ? ("끝난 이유: " + fr) : ""};
+    }
+    var gm = cand.groundingMetadata || null;
+    var entry = (gm && gm.searchEntryPoint && gm.searchEntryPoint.renderedContent) || "";
+    if(entry && entry.length > 4000) entry = "";
+    return {text: text, sources: extractSources(gm), entry: entry};
+  }
+
+  /* ── OpenRouter ── */
+  async function askOpenRouter(controller){
+    var body = {
+      model: currentModel(),
+      messages: buildMessages(),
+      max_tokens: 1400,
+      temperature: 0.7,
+      reasoning: {exclude: true}
+    };
+    var res = await fetch(OPENROUTER, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + state.key,
+        "HTTP-Referer": REFERER,
+        "X-Title": "MiniPickle"
+      },
+      body: JSON.stringify(body),
+      signal: controller.signal
+    });
+    var data = null;
+    try{ data = await res.json(); }catch(e){ data = null; }
+    if(!res.ok || (data && data.error)){
+      var pair = friendlyError(res.status, data);
+      throw {msg: pair[0], detail: pair[1]};
+    }
+    var choice = data && data.choices && data.choices[0];
+    var msg = (choice && choice.message) || {};
+    var reply = (msg.content || "").toString().trim();
+    if(!reply && msg.reasoning) reply = String(msg.reasoning).trim();
+    if(!reply) throw {msg: "답이 비어 왔습니다. 설정에서 다른 모델로 바꿔 다시 보내 주세요.", detail: ""};
+    return {text: reply, sources: [], entry: ""};
+  }
 
   async function ask(){
     var controller = new AbortController();
     var timer = setTimeout(function(){ controller.abort(); }, 90000);
-    INFLIGHT = controller;
     try{
-      var body = {
-        model: currentModel(),
-        messages: buildMessages(),
-        max_tokens: 1400,
-        temperature: 0.7
-      };
-      var res = await fetch(OPENROUTER, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + state.key,
-          "HTTP-Referer": REFERER,
-          "X-Title": "MiniPickle"
-        },
-        body: JSON.stringify(body),
-        signal: controller.signal
-      });
-      var data = null;
-      try{ data = await res.json(); }catch(e){ data = null; }
-      if(!res.ok || (data && data.error)){
-        var pair = friendlyError(res.status, data);
-        throw {msg: pair[0], detail: pair[1]};
-      }
-      var choice = data && data.choices && data.choices[0];
-      var msg = (choice && choice.message) || {};
-      var reply = (msg.content || "").toString().trim();
-      if(!reply && msg.reasoning) reply = String(msg.reasoning).trim();
-      if(!reply) throw {msg: "답이 비어 왔습니다. 설정에서 다른 모델로 바꿔 다시 보내 주세요.", detail: ""};
-      return reply;
+      return isGemini() ? await askGemini(controller) : await askOpenRouter(controller);
     } finally {
       clearTimeout(timer);
-      INFLIGHT = null;
     }
   }
 
@@ -718,9 +1057,9 @@ textarea{resize:vertical; line-height:1.6}
     var text = (typeof forced === "string" ? forced : input.value).trim();
     if(busy) return;
     if(!text) return;
-    if(!state.key){
+    if(!activeKey()){
       openSheet("key");
-      toast("먼저 OpenRouter 열쇠를 넣어 주세요");
+      toast(isGemini() ? "먼저 구글 Gemini 열쇠를 넣어 주세요" : "먼저 OpenRouter 열쇠를 넣어 주세요");
       return;
     }
     busy = true; updateSend();
@@ -729,9 +1068,13 @@ textarea{resize:vertical; line-height:1.6}
     render(); saveMsgs();
     showTyping(); scrollBottom();
 
-    ask().then(function(reply){
+    ask().then(function(r){
       hideTyping();
-      state.msgs.push({role:"assistant", text:reply, t:Date.now()});
+      var msg = {role:"assistant", text:r.text, t:Date.now()};
+      if(r.sources && r.sources.length) msg.sources = r.sources;
+      if(r.entry) msg.entry = r.entry;
+      if(isGemini()) msg.engine = "gemini";
+      state.msgs.push(msg);
       render(); saveMsgs(); busy = false; updateSend();
     }).catch(function(err){
       hideTyping();
@@ -741,7 +1084,9 @@ textarea{resize:vertical; line-height:1.6}
       } else if(err && err.msg){
         msg = err.msg; detail = err.detail || "";
       } else if(err instanceof TypeError){
-        msg = "인터넷 연결을 확인해 주세요. OpenRouter에 닿지 못했습니다.";
+        msg = isGemini()
+          ? "인터넷 연결을 확인해 주세요. 구글에 닿지 못했습니다."
+          : "인터넷 연결을 확인해 주세요. OpenRouter에 닿지 못했습니다.";
       } else if(err && err.message){
         detail = err.message;
       }
@@ -765,8 +1110,10 @@ textarea{resize:vertical; line-height:1.6}
     s.classList.add("on"); s.setAttribute("aria-hidden", "false");
     if(focus === "key"){
       setTimeout(function(){
-        $("fKey").scrollIntoView({block:"center", behavior:"smooth"});
-        if(!state.key) $("keyInput").focus();
+        var target = isGemini() ? $("paneGemini") : $("paneOR");
+        if(target) target.scrollIntoView({block:"center", behavior:"smooth"});
+        var field = isGemini() ? $("gKeyInput") : $("keyInput");
+        if(!activeKey()) field.focus();
       }, 260);
     }
   }
@@ -775,8 +1122,15 @@ textarea{resize:vertical; line-height:1.6}
     var s = $("sheet");
     s.classList.remove("on"); s.setAttribute("aria-hidden", "true");
   }
-
   function openKeySheet(){ openSheet("key"); }
+
+  function setEngine(next){
+    if(state.engine === next) return;
+    state.engine = next; set(LS.engine, next);
+    refreshUI();
+    render();
+    toast(next === "gemini" ? "이제 구글 Gemini로 답합니다" : "이제 OpenRouter로 답합니다");
+  }
 
   /* ── 이벤트 ── */
   input.addEventListener("input", function(){ autoGrow(); updateSend(); });
@@ -786,11 +1140,14 @@ textarea{resize:vertical; line-height:1.6}
   sendBtn.addEventListener("click", function(){ send(); });
 
   $("keyBanner").addEventListener("click", openKeySheet);
-  $("btnSettings").addEventListener("click", function(){ fillModels(); openSheet(); });
-  $("modelSub").addEventListener("click", function(){ fillModels(); openSheet(); });
+  $("btnSettings").addEventListener("click", function(){ fillGeminiModels(); fillModels(); openSheet(); });
+  $("modelSub").addEventListener("click", function(){ fillGeminiModels(); fillModels(); openSheet(); });
   $("sheetClose").addEventListener("click", closeSheet);
   $("scrim").addEventListener("click", closeSheet);
   document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeSheet(); });
+
+  $("tabGemini").addEventListener("click", function(){ setEngine("gemini"); });
+  $("tabOR").addEventListener("click", function(){ setEngine("openrouter"); });
 
   // 새 대화
   $("btnNew").addEventListener("click", function(){
@@ -803,7 +1160,78 @@ textarea{resize:vertical; line-height:1.6}
     $("confirmBar").hidden = true; toast("새 대화를 시작했습니다"); input.focus();
   });
 
-  // 열쇠
+  // 구글 Gemini 열쇠
+  $("gKeyShow").addEventListener("click", function(){
+    var k = $("gKeyInput");
+    var showing = k.type === "text";
+    k.type = showing ? "password" : "text";
+    this.textContent = showing ? "보기" : "숨기기";
+  });
+  $("gKeySave").addEventListener("click", function(){
+    var v = $("gKeyInput").value.trim();
+    if(!v){ setStatus("gKeyStatus", "열쇠가 비어 있습니다. aistudio.google.com/apikey 에서 만들어 붙여 주세요.", "bad"); return; }
+    if(!/^AIza[0-9A-Za-z_\-]{10,}$/.test(v)){
+      setStatus("gKeyStatus", "‘AIza…’로 시작하는 구글 열쇠를 붙여 주세요.", "bad"); return;
+    }
+    state.gkey = v; set(LS.gkey, v);
+    refreshUI(); render();
+    setStatus("gKeyStatus", "저장했습니다. 이제 무엇이든 물어보세요.", "ok");
+    toast("구글 열쇠를 저장했습니다");
+    setTimeout(closeSheet, 900);
+  });
+  $("gKeyDel").addEventListener("click", function(){
+    state.gkey = ""; del(LS.gkey); $("gKeyInput").value = "";
+    refreshUI(); render();
+    setStatus("gKeyStatus", "열쇠를 지웠습니다. 다시 쓰려면 새로 넣어 주세요.", "");
+  });
+  $("gKeyCheck").addEventListener("click", async function(){
+    var v = $("gKeyInput").value.trim() || state.gkey;
+    if(!v){ setStatus("gKeyStatus", "확인할 열쇠가 없습니다.", "bad"); return; }
+    setStatus("gKeyStatus", "확인하는 중…", "");
+    try{
+      var r = await fetch(GEMINI_BASE + "/models?pageSize=200", {headers: {"x-goog-api-key": v}});
+      var d = null;
+      try{ d = await r.json(); }catch(e){ d = null; }
+      if(!r.ok){
+        var pair = geminiError(r.status, d);
+        setStatus("gKeyStatus", pair[0], "bad");
+        return;
+      }
+      var names = (d && d.models ? d.models : []).map(function(m){
+        return String(m.name || "").replace(/^models\//, "");
+      });
+      var want = (state.gmodel === "__custom__") ? ((state.gcustom || "").trim() || DEFAULT_G_MODEL) : state.gmodel;
+      if(!names.length){
+        setStatus("gKeyStatus", "연결됐습니다. 다만 모델 목록이 비어 왔습니다 — 잠시 뒤 다시 확인해 주세요.", "bad");
+      } else if(names.indexOf(want) < 0){
+        setStatus("gKeyStatus", "연결됐습니다. 다만 고른 모델(" + want + ")이 목록에 없습니다 — gemini-2.5-flash로 바꿔 보세요.", "bad");
+      } else {
+        setStatus("gKeyStatus", "연결됐습니다 · " + gModelLabel() + (state.gsearch ? " · 🌐 구글 검색 켜짐" : " · 검색 꺼짐"), "ok");
+      }
+    }catch(e){
+      setStatus("gKeyStatus", "확인하지 못했습니다. 인터넷 연결을 확인해 주세요.", "bad");
+    }
+  });
+
+  // Gemini 모델
+  $("gModelSel").addEventListener("change", function(){
+    state.gmodel = this.value; set(LS.gmodel, state.gmodel);
+    $("gModelCustom").hidden = state.gmodel !== "__custom__";
+    if(state.gmodel === "__custom__") $("gModelCustom").focus();
+    refreshUI();
+  });
+  $("gModelCustom").addEventListener("input", function(){
+    state.gcustom = this.value.trim(); set(LS.gcustom, state.gcustom);
+    refreshUI();
+  });
+  $("gSearchChk").addEventListener("change", function(){
+    state.gsearch = !!this.checked;
+    set(LS.gsearch, state.gsearch ? "1" : "0");
+    refreshUI();
+    toast(state.gsearch ? "구글 실시간 검색을 켰습니다" : "구글 실시간 검색을 껐습니다");
+  });
+
+  // OpenRouter 열쇠
   $("keyShow").addEventListener("click", function(){
     var k = $("keyInput");
     var showing = k.type === "text";
@@ -812,31 +1240,32 @@ textarea{resize:vertical; line-height:1.6}
   });
   $("keySave").addEventListener("click", function(){
     var v = $("keyInput").value.trim();
-    if(!v){ setKeyStatus("열쇠가 비어 있습니다. openrouter.ai/keys 에서 만들어 붙여 주세요.", "bad"); return; }
+    if(!v){ setStatus("keyStatus", "열쇠가 비어 있습니다. openrouter.ai/keys 에서 만들어 붙여 주세요.", "bad"); return; }
     if(!/^sk-or-/.test(v) && !/^sk-[A-Za-z0-9]/.test(v)){
-      setKeyStatus("‘sk-or-…’로 시작하는 OpenRouter 열쇠를 붙여 주세요.", "bad"); return;
+      setStatus("keyStatus", "‘sk-or-…’로 시작하는 OpenRouter 열쇠를 붙여 주세요.", "bad"); return;
     }
     state.key = v; set(LS.key, v);
-    refreshKeyUI(); render();
-    setKeyStatus("저장했습니다. 이제 무엇이든 물어보세요.", "ok");
-    toast("열쇠를 저장했습니다");
+    refreshUI(); render();
+    setStatus("keyStatus", "저장했습니다. 이제 무엇이든 물어보세요.", "ok");
+    toast("OpenRouter 열쇠를 저장했습니다");
     setTimeout(closeSheet, 900);
   });
   $("keyDel").addEventListener("click", function(){
     state.key = ""; del(LS.key); $("keyInput").value = "";
-    refreshKeyUI(); render();
-    setKeyStatus("열쇠를 지웠습니다. 다시 쓰려면 새로 넣어 주세요.", "");
+    refreshUI(); render();
+    setStatus("keyStatus", "열쇠를 지웠습니다. 다시 쓰려면 새로 넣어 주세요.", "");
   });
   $("keyCheck").addEventListener("click", async function(){
     var v = $("keyInput").value.trim() || state.key;
-    if(!v){ setKeyStatus("확인할 열쇠가 없습니다.", "bad"); return; }
-    setKeyStatus("확인하는 중…", "");
+    if(!v){ setStatus("keyStatus", "확인할 열쇠가 없습니다.", "bad"); return; }
+    setStatus("keyStatus", "확인하는 중…", "");
     try{
-      var r = await fetch("https://openrouter.ai/api/v1/key", {headers:{"Authorization": "Bearer " + v}});
-      var d = await r.json().catch(function(){ return null; });
+      var r = await fetch("https://openrouter.ai/api/v1/key", {headers: {"Authorization": "Bearer " + v}});
+      var d = null;
+      try{ d = await r.json(); }catch(e){ d = null; }
       if(!r.ok){
-        if(r.status === 401){ setKeyStatus("열쇠가 맞지 않습니다(401). 다시 복사해 주세요.", "bad"); }
-        else { setKeyStatus("확인하지 못했습니다 (HTTP " + r.status + ").", "bad"); }
+        if(r.status === 401){ setStatus("keyStatus", "열쇠가 맞지 않습니다(401). 다시 복사해 주세요.", "bad"); }
+        else { setStatus("keyStatus", "확인하지 못했습니다 (HTTP " + r.status + ").", "bad"); }
         return;
       }
       var info = (d && d.data) || {};
@@ -844,22 +1273,22 @@ textarea{resize:vertical; line-height:1.6}
       if(typeof info.usage === "number") parts.push("지금까지 사용 $" + info.usage.toFixed(4));
       if(typeof info.limit === "number") parts.push("한도 $" + info.limit.toFixed(2));
       if(info.is_free_tier) parts.push("무료 등급");
-      setKeyStatus(parts.join(" · "), "ok");
+      setStatus("keyStatus", parts.join(" · "), "ok");
     }catch(e){
-      setKeyStatus("확인하지 못했습니다. 인터넷 연결을 확인해 주세요.", "bad");
+      setStatus("keyStatus", "확인하지 못했습니다. 인터넷 연결을 확인해 주세요.", "bad");
     }
   });
 
-  // 모델
+  // OpenRouter 모델
   $("modelSel").addEventListener("change", function(){
     state.model = this.value; set(LS.model, state.model);
     $("modelCustom").hidden = state.model !== "__custom__";
-    if(state.model === "__custom__"){ $("modelCustom").focus(); }
-    $("modelSub").textContent = modelLabel();
+    if(state.model === "__custom__") $("modelCustom").focus();
+    refreshUI();
   });
   $("modelCustom").addEventListener("input", function(){
     state.custom = this.value.trim(); set(LS.custom, state.custom);
-    $("modelSub").textContent = modelLabel();
+    refreshUI();
   });
   $("modelRefresh").addEventListener("click", refreshModels);
 
@@ -885,10 +1314,13 @@ textarea{resize:vertical; line-height:1.6}
 
   /* ── 시작 ── */
   load();
+  fillGeminiModels();
   fillModels();
   $("sysInput").value = state.sys;
+  $("gKeyInput").value = state.gkey;
   $("keyInput").value = state.key;
-  refreshKeyUI();
+  $("gSearchChk").checked = !!state.gsearch;
+  refreshUI();
   render();
   updateSend();
   scrollBottom(false);
