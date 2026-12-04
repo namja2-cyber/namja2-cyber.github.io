@@ -438,15 +438,16 @@ textarea{resize:vertical; line-height:1.6}
   };
 
   var GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta";
-  var DEFAULT_G_MODEL = "gemini-2.5-flash";
+  var DEFAULT_G_MODEL = "gemini-3.5-flash-lite";
   var GEMINI_LABELS = {
-    "gemini-2.5-flash":"Gemini 2.5 Flash",
-    "gemini-2.5-flash-lite":"Gemini 2.5 Flash Lite",
-    "gemini-2.5-pro":"Gemini 2.5 Pro"
+    "gemini-3.5-flash-lite":"Gemini 3.5 Flash Lite",
+    "gemini-3-flash-preview":"Gemini 3 Flash",
+    "gemini-2.5-flash":"Gemini 2.5 Flash"
   };
   var GEMINI_PRESETS = [
-    {v:"gemini-2.5-flash", t:"Gemini 2.5 Flash — 검색에 강하고 빠름 (기본)"},
-    {v:"gemini-2.5-flash-lite", t:"Gemini 2.5 Flash Lite — 가장 가볍고 빠름"}
+    {v:"gemini-3.5-flash-lite", t:"Gemini 3.5 Flash Lite — 최신 무료·검색 (기본)"},
+    {v:"gemini-3-flash-preview", t:"Gemini 3 Flash — 최신 검색"},
+    {v:"gemini-2.5-flash", t:"Gemini 2.5 Flash — 기존 계정용"}
   ];
 
   var DEFAULT_MODEL = "google/gemma-4-26b-a4b-it:free";
