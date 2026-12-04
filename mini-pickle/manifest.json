@@ -1,0 +1,18 @@
+{
+  "name": "미니피망",
+  "short_name": "미니피망",
+  "description": "OpenRouter 무료 모델로 대화하는 미니피망 — 열쇠만 넣으면 돈이 들지 않는 AI 채팅",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4FAF6",
+  "theme_color": "#3D9956",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
