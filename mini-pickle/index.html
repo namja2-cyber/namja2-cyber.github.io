@@ -499,10 +499,14 @@ textarea{resize:vertical; line-height:1.6}
       var rt = document.createElement("button");
       rt.type = "button"; rt.className = "retry"; rt.textContent = "다시 보내기";
       rt.onclick = function(){
-        var last = state.msgs[state.msgs.length - 1];
-        if(!last || last.role !== "user"){ toast("다시 보낼 질문이 없습니다"); return; }
-        var text = last.text;
-        state.msgs.pop(); render(); saveMsgs(); send(text);
+        var idx = -1;
+        for(var k = state.msgs.length - 1; k >= 0; k--){
+          if(state.msgs[k].role === "user"){ idx = k; break; }
+        }
+        if(idx < 0){ toast("다시 보낼 질문이 없습니다"); return; }
+        var text = state.msgs[idx].text;
+        state.msgs = state.msgs.slice(0, idx);
+        render(); saveMsgs(); send(text);
       };
       meta.appendChild(rt);
     }
