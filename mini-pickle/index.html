@@ -556,9 +556,9 @@ textarea{resize:vertical; line-height:1.6}
     return null;
   }
   function presetList(){
-    var list = [{v:DEFAULT_MODEL, t:"자동 · 무료 모델 중에서 골라 줌"}];
+    var list = [{v:"openrouter/free", t:"자동 · 무료 모델 중에서 골라 줌"}];
     var free = savedModels() || FREE_PRESETS;
-    free.forEach(function(m){ if(m.v !== DEFAULT_MODEL && list.every(function(x){ return x.v !== m.v; })) list.push(m); });
+    free.forEach(function(m){ if(m.v !== "openrouter/free" && list.every(function(x){ return x.v !== m.v; })) list.push(m); });
     list.push({v:"__custom__", t:"직접 입력…"});
     return list;
   }
