@@ -677,13 +677,16 @@ textarea{resize:vertical; line-height:1.6}
       } else {
         chips = ["자기소개 해 줘", "형님 장사에 도움 될 아이디어 세 가지", "이 문장 다듬어 줘: ", "오늘 하루 응원 한마디"];
       }
+      if(!hasKey && g && state.key) chips.unshift("지금 있는 OpenRouter 열쇠로 대화하기");
       chips.forEach(function(t){
         var b = document.createElement("button");
         b.className = "chip"; b.type = "button";
         var isKeyChip = t.indexOf("열쇠 넣는 법") >= 0;
+        var isORChip = t.indexOf("OpenRouter 열쇠로 대화") >= 0;
         b.innerHTML = isKeyChip ? "<b>①</b> " + esc(t) : esc(t);
         b.onclick = function(){
           if(isKeyChip){ openSheet("key"); return; }
+          if(isORChip){ setEngine("openrouter"); return; }
           input.value = t; input.focus(); autoGrow(); updateSend();
         };
         box.appendChild(b);
