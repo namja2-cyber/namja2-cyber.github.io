@@ -16,17 +16,9 @@
 <style>
 :root{
   --green:#3D9956; --green-2:#2E7B44; --green-l:#E8F5E9; --green-soft:#D6EDDC;
-  --bg:#F4FAF6; --card:#FFFFFF; --ink:#16241B; --muted:#5F7266; --line:#DCE8DF;
+  --bg:#F8F9F6; --card:#FFFFFF; --ink:#16241B; --muted:#5F7266; --line:#DCE8DF;
   --bot:#FFFFFF; --shadow:0 1px 2px rgba(16,42,26,.06), 0 6px 18px rgba(16,42,26,.05);
   --err:#B3261E; --err-bg:#FDECEA; --warn:#8A5A00; --warn-bg:#FFF5DB;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --green:#46A863; --green-2:#3C9257; --green-l:#1D2C22; --green-soft:#24382B;
-    --bg:#0F1512; --card:#182019; --ink:#E9F2EB; --muted:#9EB2A5; --line:#27342C;
-    --bot:#1B241D; --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.25);
-    --err:#FFB4AB; --err-bg:#3B1A17; --warn:#F2C46B; --warn-bg:#33280F;
-  }
 }
 *{box-sizing:border-box}
 [hidden]{display:none !important}
@@ -73,7 +65,7 @@ button{font-family:inherit}
   color:var(--green-2); font-size:13.5px; font-weight:600;
   display:flex; align-items:center; gap:8px; cursor:pointer;
 }
-@media (prefers-color-scheme: dark){ .banner{color:#9FE0B4} }
+}
 .banner .wrap{padding-top:9px; padding-bottom:9px}
 .banner .dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex:0 0 auto}
 .banner .txt{flex:1; min-width:0}
@@ -108,10 +100,10 @@ main{flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:1
   margin:8px 0 4px; padding:10px 12px; border-radius:10px; overflow-x:auto;
   background:rgba(0,0,0,.05); font-size:13px; line-height:1.5; white-space:pre;
 }
-@media (prefers-color-scheme: dark){ .bubble pre.code{background:rgba(255,255,255,.07)} }
+}
 .bubble code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.92em;
   background:rgba(0,0,0,.055); padding:1px 5px; border-radius:5px}
-@media (prefers-color-scheme: dark){ .bubble code{background:rgba(255,255,255,.09)} }
+}
 .bubble pre.code code{background:none; padding:0; font-size:inherit}
 .meta{display:flex; align-items:center; gap:8px; padding:0 4px}
 .copy{
@@ -147,7 +139,7 @@ main{flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:1
 }
 .srcchip b{font-size:10.5px; opacity:.75; font-weight:800}
 .srcchip span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:min(62vw,300px)}
-@media (prefers-color-scheme: dark){ .srcchip{color:#AEE6C0} }
+}
 .gsug{margin-top:2px; overflow:hidden; border-radius:10px}
 .gsug *{max-width:100% !important}
 
@@ -233,7 +225,7 @@ textarea{resize:vertical; line-height:1.6}
 .btn:active{transform:scale(.98)}
 .btn.ghost{background:transparent; color:var(--ink); border:1px solid var(--line)}
 .btn.mini{padding:0 12px; font-size:13px; border-radius:11px; background:var(--green-l); color:var(--green-2); font-weight:700}
-@media (prefers-color-scheme: dark){ .btn.mini{color:#AEE6C0} }
+}
 .status{margin:0; font-size:12.5px; color:var(--muted); min-height:1em}
 .status:empty{display:none}
 .status.ok{color:var(--green)}
@@ -249,7 +241,7 @@ textarea{resize:vertical; line-height:1.6}
 }
 .seg button small{display:block; font-size:10.5px; font-weight:600; opacity:.8; margin-top:2px}
 .seg button.on{background:var(--card); color:var(--green-2); box-shadow:var(--shadow)}
-@media (prefers-color-scheme: dark){ .seg button.on{color:#AEE6C0} }
+}
 /* 체크 상자 */
 .check{
   display:flex; align-items:flex-start; gap:9px; padding:11px 12px;
