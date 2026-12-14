@@ -18,11 +18,10 @@ BOARDS = {
     'satnam2': dict(name='남자의 요리', file='yori', desc='주방에서 만든 것들, 그리고 그날의 밥상.', group='main'),
     'gallery': dict(name='테마갤러리', file='sajin', desc='카메라에 담은 풍경과 사람들.', group='main'),
     'satnam1': dict(name='자유게시판', file='jayu', desc='손님들과 오가던 자리에 남긴 내 글.', group='main'),
-    'satnam4': dict(name='즐거운 세상', file='jeulgeoun', desc='웃고 떠든 날들의 기록.', group='drawer'),
     'img': dict(name='이미지 창고', file='imiji', desc='사진 몇 장.', group='drawer'),
     'scratch': dict(name='쓰다 만 낙서', file='scratch', desc='글감과 미완의 글을 모아 두는 자리.', group='drawer'),
 }
-ORDER = ['satnam3', 'satnam2', 'gallery', 'satnam1', 'satnam4', 'img', 'scratch']
+ORDER = ['satnam3', 'satnam2', 'gallery', 'satnam1', 'img', 'scratch']
 
 posts = []
 for fp in sorted(glob.glob(os.path.join(CONTENT, '*', '*.json'))):
@@ -254,7 +253,7 @@ home_body = f"""
     </section>
 
     <section class="section">
-      <div class="sec-head"><h2>게시판</h2><span class="more">일곱 개의 방</span></div>
+      <div class="sec-head"><h2>게시판</h2><span class="more">여섯 개의 방</span></div>
       {board_rows[0]}
       <p class="sec-head" style="margin:0 0 12px"><span class="more" style="letter-spacing:.16em;color:#b3a58c;font-size:10.5px">오래된 서랍</span></p>
       {board_rows[1]}
@@ -491,7 +490,7 @@ archive_body = f"""
   <header class="page-head">
     <p class="eyebrow">ARCHIVE</p>
     <h1>전체 글</h1>
-    <p class="desc">2003년부터 2026년까지, 일곱 개의 방에 남긴 글 {len(posts)}편.</p>
+    <p class="desc">2003년부터 2026년까지, 여섯 개의 방에 남긴 글 {len(posts)}편.</p>
     <p class="facts">글 {len(posts)}편 · 사진 {sum(len(p['imgs']) for p in posts)}장</p>
   </header>
   <div class="board-jump">{jump}</div>
