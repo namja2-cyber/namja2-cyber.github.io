@@ -251,12 +251,6 @@ home_body = f"""
       </div>
     </section>
   </div>
-
-  <section class="quote">
-    <div class="bar"></div>
-    <p>괜찮아요.<br>나는, 괜찮아요.</p>
-    <small><a href="post/gallery-117.html">테마갤러리 · 괜찮아요.</a></small>
-  </section>
 </main>
 """
 write('index.html', page('', '생활의 단편 — 남자2의 낙서장',
