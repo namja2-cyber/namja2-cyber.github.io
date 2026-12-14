@@ -19,7 +19,7 @@ BOARDS = {
     'gallery': dict(name='테마갤러리', file='sajin', desc='카메라에 담은 풍경과 사람들.', group='main'),
     'satnam1': dict(name='자유게시판', file='jayu', desc='손님들과 오가던 자리에 남긴 내 글.', group='main'),
 }
-ORDER = ['satnam3', 'satnam2', 'gallery', 'satnam1']
+ORDER = ['satnam3', 'satnam1', 'gallery', 'satnam2']
 
 posts = []
 for fp in sorted(glob.glob(os.path.join(CONTENT, '*', '*.json'))):
@@ -66,8 +66,8 @@ def attr(s):
     return html.escape(s, quote=True)
 
 NAV = [
-    ('satnam3', '남자의 낙서'), ('satnam2', '남자의 요리'), ('gallery', '테마갤러리'),
-    ('satnam1', '자유게시판'), ('guestbook', '손님 인사'), ('archive', '전체 글'), ('search', '찾기'),
+    ('satnam3', '남자의 낙서'), ('satnam1', '자유게시판'), ('gallery', '테마갤러리'),
+    ('satnam2', '남자의 요리'), ('guestbook', '손님 인사'), ('archive', '전체 글'), ('search', '찾기'),
 ]
 
 # 손님 인사(방명록) 글을 받는 곳 — Cloudflare Worker
@@ -109,7 +109,7 @@ def head(root, title, desc, extra='', og_image=None, canonical=None):
 <meta name="naver-site-verification" content="ead86a111e8d279d0c57f8be4c1a7373e1ada2e5">
 <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{root}css/fonts.css">
-<link rel="stylesheet" href="{root}css/site.css?v=20261214b">{can}{extra}
+<link rel="stylesheet" href="{root}css/site.css?v=20261214c">{can}{extra}
 </head>"""
 
 def header(root, active=None):
@@ -244,7 +244,7 @@ home_body = f"""
 
   <div class="wrap">
     <section class="section">
-      <div class="sec-head"><h2>요즘 쓴 글</h2><a class="more" href="archive.html">전체 글 보기 →</a></div>
+      <div class="sec-head"><h2>최근게시글</h2><a class="more" href="archive.html">전체 글 보기 →</a></div>
       <ul class="latest">
         {''.join(latest_items)}
       </ul>
