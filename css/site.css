@@ -87,16 +87,14 @@ img{max-width:100%}
 .boards .name{font-family:var(--serif);font-size:18px;font-weight:600;color:#2b241d}
 .boards .n{font-size:11.5px;color:#8d8069;letter-spacing:.05em;white-space:nowrap}
 .boards .board-link:hover .name{color:var(--accent)}
-.boards .recent{position:relative;display:flex;align-items:center;justify-content:space-between;gap:9px;margin-top:10px;padding:9px 13px;
-  background:rgba(255,251,244,.82);border:1px solid #dfd2bc;border-radius:4px 12px 12px 12px;font-size:12.5px;color:#574d40;transition:border-color .2s,background .2s}
-.boards .recent::before{content:"";position:absolute;top:-6px;left:14px;width:10px;height:10px;background:rgba(255,251,244,.82);
+.boards .recent-box{position:relative;margin-top:10px;padding:5px 13px;background:rgba(255,251,244,.82);border:1px solid #dfd2bc;border-radius:4px 12px 12px 12px}
+.boards .recent-box::before{content:"";position:absolute;top:-6px;left:14px;width:10px;height:10px;background:rgba(255,251,244,.82);
   border-left:1px solid #dfd2bc;border-top:1px solid #dfd2bc;transform:rotate(45deg)}
-.boards .recent .r-tag{font-size:10.5px;color:#7f6e52;background:#efe5d2;padding:1px 6px;border-radius:4px;white-space:nowrap;flex-shrink:0}
-.boards .recent .r-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.boards .recent .r-date{font-size:11px;color:#9b8e78;white-space:nowrap;flex-shrink:0}
-.boards .recent:hover{background:#fffdf8;border-color:#c9b492}
-.boards .recent:hover::before{background:#fffdf8;border-color:#c9b492}
-.boards .recent:hover .r-title{color:var(--accent)}
+.boards .recent-item{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #efe6d5;font-size:12.5px;color:#574d40}
+.boards .recent-item:last-child{border-bottom:none}
+.boards .recent-item .r-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.boards .recent-item .r-date{font-size:11px;color:#9b8e78;white-space:nowrap;flex-shrink:0}
+.boards .recent-item:hover .r-title{color:var(--accent)}
 
 /* 사진 슬라이드 */
 .slideshow{position:relative;height:460px;width:100%;overflow:hidden;background:#1f1b16;border-radius:4px}

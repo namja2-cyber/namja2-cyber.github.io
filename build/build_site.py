@@ -112,7 +112,7 @@ def head(root, title, desc, extra='', og_image=None, canonical=None):
 <meta name="naver-site-verification" content="ead86a111e8d279d0c57f8be4c1a7373e1ada2e5">
 <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{root}css/fonts.css">
-<link rel="stylesheet" href="{root}css/site.css?v=20261214">{can}{extra}
+<link rel="stylesheet" href="{root}css/site.css?v=20261214b">{can}{extra}
 </head>"""
 
 def header(root, active=None):
@@ -216,13 +216,17 @@ for group, label in (('main', '주로 쓰는 곳'), ('drawer', '오래된 서랍
             continue
         b = BOARDS[k]
         n = len(by_board[k])
-        lp = by_board[k][0] if n else None
-        recent_html = (
-            f'<a class="recent" href="{lp["url"]}" title="{attr(lp["title"])}">'
-            f'<span class="r-tag">최근</span>'
-            f'<span class="r-title">{esc(lp["title"])}</span>'
-            f'<span class="r-date">{lp["yy.mm.dd"]}</span></a>'
-        ) if lp else ''
+        recents = by_board[k][:5]
+        if recents:
+            ritems = ''.join(
+                f'<a class="recent-item" href="{rp["url"]}" title="{attr(rp["title"])}">'
+                f'<span class="r-title">{esc(rp["title"])}</span>'
+                f'<span class="r-date">{rp["yy.mm.dd"]}</span></a>'
+                for rp in recents
+            )
+            recent_html = f'<div class="recent-box">{ritems}</div>'
+        else:
+            recent_html = ''
         rows.append(f"""<li><div class="board-row">
           <div class="board-top">
             <a class="board-link" href="board/{b['file']}.html"><span class="name">{b['name']}</span></a>
