@@ -260,7 +260,7 @@ home_body = f"""
     </section>
 
     <section class="section">
-      <div class="sec-head"><h2>사진</h2><a class="more" href="board/sajin.html">테마갤러리 →</a></div>
+      <div class="sec-head" style="justify-content:flex-end"><a class="more" href="board/sajin.html">테마갤러리 →</a></div>
       <style>
       .slideshow{{position:relative;height:480px;width:100%;overflow:hidden;background:#1a1713;border-radius:4px}}
       .slideshow .slides{{position:relative;width:100%;height:100%}}
