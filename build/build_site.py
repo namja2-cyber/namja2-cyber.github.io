@@ -258,6 +258,21 @@ home_body = f"""
 
     <section class="section">
       <div class="sec-head"><h2>사진</h2><a class="more" href="board/sajin.html">테마갤러리 →</a></div>
+      <style>
+      .slideshow{{position:relative;height:480px;width:100%;overflow:hidden;background:#1a1713;border-radius:4px}}
+      .slideshow .slides{{position:relative;width:100%;height:100%}}
+      .slideshow .slide{{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .6s ease;display:block}}
+      .slideshow .slide.active{{opacity:1;pointer-events:auto;z-index:1}}
+      .slideshow .slide img{{width:100%;height:100%;object-fit:contain;display:block}}
+      .slideshow .s-cap{{position:absolute;left:0;right:0;bottom:0;padding:24px 18px 12px;color:#fff8ea;display:flex;justify-content:space-between;align-items:baseline;gap:12px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(20,16,12,.78))}}
+      .slideshow .s-cap strong{{font-family:var(--serif,serif);font-size:15px;font-weight:500}}
+      .slideshow .s-cap small{{font-size:11.5px;color:#d6cbb8;white-space:nowrap}}
+      .slideshow .s-btn{{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:38px;height:38px;border:none;border-radius:50%;background:rgba(24,20,15,.55);color:#fff8ea;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}}
+      .slideshow .s-btn:hover{{background:rgba(24,20,15,.85)}}
+      .slideshow .s-prev{{left:12px}}
+      .slideshow .s-next{{right:12px}}
+      .slideshow .s-count{{position:absolute;top:12px;right:14px;z-index:2;padding:3px 9px;border-radius:12px;background:rgba(24,20,15,.55);color:#f3eadb;font-size:11px}}
+      </style>
       <div class="slideshow" id="home-slideshow">
         <div class="slides">
           {''.join(slides)}
