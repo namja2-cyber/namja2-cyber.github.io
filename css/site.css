@@ -93,7 +93,7 @@ img{max-width:100%}
 .boards .recent:hover .r-title{color:var(--accent)}
 
 /* 사진 슬라이드 */
-.slideshow{position:relative;aspect-ratio:16/10;max-height:480px;width:100%;overflow:hidden;background:#1f1b16;border-radius:4px}
+.slideshow{position:relative;height:460px;width:100%;overflow:hidden;background:#1f1b16;border-radius:4px}
 .slideshow .slides{position:relative;width:100%;height:100%}
 .slideshow .slide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .7s ease;display:block}
 .slideshow .slide.active{opacity:1;pointer-events:auto;z-index:1}
