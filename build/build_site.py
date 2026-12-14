@@ -109,7 +109,7 @@ def head(root, title, desc, extra='', og_image=None, canonical=None):
 <meta name="naver-site-verification" content="ead86a111e8d279d0c57f8be4c1a7373e1ada2e5">
 <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{root}css/fonts.css">
-<link rel="stylesheet" href="{root}css/site.css?v=20261214c">{can}{extra}
+<link rel="stylesheet" href="{root}css/site.css?v=20261214d">{can}{extra}
 </head>"""
 
 def header(root, active=None):
@@ -239,7 +239,14 @@ home_body = f"""
     <p class="kicker">A QUIET PLACE FOR ORDINARY DAYS</p>
     <h1>생활의 단편</h1>
     <div class="rule"></div>
-    <p class="poem">낮고 은밀한 몸짓으로<br>치열하게 살아 움직이는<br>생활의 단편 속으로<br>망명해버린 남자의 기록</p>
+    <div class="ticker-wrap" aria-label="낮고 은밀한 몸짓으로 치열하게 살아 움직이는 생활의 단편 속으로 망명해버린 남자의 기록">
+      <div class="ticker-track">
+        <span class="ticker-text">낮고 은밀한 몸짓으로 치열하게 살아 움직이는 생활의 단편 속으로 망명해버린 남자의 기록</span>
+        <span class="ticker-dot">·</span>
+        <span class="ticker-text">낮고 은밀한 몸짓으로 치열하게 살아 움직이는 생활의 단편 속으로 망명해버린 남자의 기록</span>
+        <span class="ticker-dot">·</span>
+      </div>
+    </div>
   </section>
 
   <div class="wrap">

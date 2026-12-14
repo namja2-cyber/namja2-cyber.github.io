@@ -55,7 +55,15 @@ img{max-width:100%}
 .kicker{margin:0;font-size:10px;letter-spacing:.34em;color:#a89a83}
 .hero h1{margin:18px 0 0;font-family:var(--brush);font-weight:400;font-size:78px;line-height:1.18;
   color:#2b241d;letter-spacing:.02em}
-.hero .rule{width:38px;height:1px;background:#b9a686;margin:26px auto 24px}
+.hero .rule{width:38px;height:1px;background:#b9a686;margin:26px auto 20px}
+.ticker-wrap{width:100%;max-width:680px;margin:18px auto 0;overflow:hidden;position:relative;
+  mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,1) 10%,rgba(0,0,0,1) 90%,transparent);
+  -webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,1) 10%,rgba(0,0,0,1) 90%,transparent)}
+.ticker-track{display:inline-flex;align-items:center;gap:36px;white-space:nowrap;will-change:transform;animation:ticker 28s linear infinite}
+.ticker-track:hover{animation-play-state:paused}
+.ticker-text{font-family:var(--serif);font-size:15px;color:#5a5042;letter-spacing:.08em;white-space:nowrap}
+.ticker-dot{color:#b3a58c;font-size:13px}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 .poem{margin:0;font-family:var(--serif);font-size:15px;line-height:2.2;color:#665c4d;letter-spacing:.05em}
 .since{margin:30px 0 0;font-size:10px;letter-spacing:.3em;color:#a89a83}
 
