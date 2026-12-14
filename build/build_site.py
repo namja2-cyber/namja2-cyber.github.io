@@ -18,19 +18,21 @@ BOARDS = {
     'satnam2': dict(name='남자의 요리', file='yori', desc='주방에서 만든 것들, 그리고 그날의 밥상.', group='main'),
     'gallery': dict(name='테마갤러리', file='sajin', desc='카메라에 담은 풍경과 사람들.', group='main'),
     'satnam1': dict(name='자유게시판', file='jayu', desc='손님들과 오가던 자리에 남긴 내 글.', group='main'),
-    'notice': dict(name='보물창고', file='bomul', desc='오래 아껴 둔 자료와 이야기.', group='drawer'),
     'satnam4': dict(name='즐거운 세상', file='jeulgeoun', desc='웃고 떠든 날들의 기록.', group='drawer'),
     'img': dict(name='이미지 창고', file='imiji', desc='사진 몇 장.', group='drawer'),
     'scratch': dict(name='쓰다 만 낙서', file='scratch', desc='글감과 미완의 글을 모아 두는 자리.', group='drawer'),
 }
-ORDER = ['satnam3', 'satnam2', 'gallery', 'satnam1', 'notice', 'satnam4', 'img', 'scratch']
+ORDER = ['satnam3', 'satnam2', 'gallery', 'satnam1', 'satnam4', 'img', 'scratch']
 
 posts = []
 for fp in sorted(glob.glob(os.path.join(CONTENT, '*', '*.json'))):
     if os.path.basename(fp).startswith('_'):
         continue
     with open(fp, encoding='utf-8') as f:
-        posts.append(json.load(f))
+        item = json.load(f)
+    if item.get('key') not in BOARDS:
+        continue
+    posts.append(item)
 
 for p in posts:
     p['url'] = f"post/{p['key']}-{p['no']}.html"
@@ -189,15 +191,14 @@ def sitemap_add(path, lastmod, freq, pri):
     SITEMAP.append(dict(path=path, lastmod=lastmod or site_lastmod, freq=freq, pri=pri))
 
 # ---------------------------------------------------------------- 대문
-feature_photos = [117, 116, 111, 109, 99, 88]
-gmap = {p['no']: p for p in by_board['gallery']}
-strip = []
-for no in feature_photos:
-    p = gmap.get(no)
-    if p and p['imgs']:
-        strip.append(f"""<a href="{p['url']}" title="{attr(p['title'])}">
-        <img src="{p['imgs'][0]['thumb'].replace('../','')}" alt="{attr(p['title'])}" loading="lazy">
-        <span class="cap">{esc(p['title'])}</span></a>""")
+slides = []
+for i, p in enumerate([x for x in by_board['gallery'] if x['imgs']]):
+    img_src = p['imgs'][0]['url'].replace('../', '')
+    cls = 'slide active' if i == 0 else 'slide'
+    slides.append(f"""<a class="{cls}" href="{p['url']}" title="{attr(p['title'])}">
+        <img src="{img_src}" alt="{attr(p['title'])}" loading="{'eager' if i < 2 else 'lazy'}">
+        <span class="s-cap"><strong>{esc(p['title'])}</strong><small>{p['yy.mm.dd']}</small></span></a>""")
+slide_total = len(slides)
 
 latest_items = []
 for p in latest[:6]:
@@ -215,9 +216,19 @@ for group, label in (('main', '주로 쓰는 곳'), ('drawer', '오래된 서랍
             continue
         b = BOARDS[k]
         n = len(by_board[k])
-        rows.append(f"""<li><a href="board/{b['file']}.html">
-          <span><span class="name">{b['name']}</span><span class="desc">{b['desc']}</span></span>
-          <span class="n">{n}편</span></a></li>""")
+        lp = by_board[k][0] if n else None
+        recent_html = (
+            f'<a class="recent" href="{lp["url"]}" title="{attr(lp["title"])}">'
+            f'<span class="r-title">{esc(lp["title"])}</span>'
+            f'<span class="r-date">{lp["yy.mm.dd"]}</span></a>'
+        ) if lp else ''
+        rows.append(f"""<li><div class="board-row">
+          <div class="board-top">
+            <a class="board-link" href="board/{b['file']}.html"><span class="name">{b['name']}</span></a>
+            <span class="n">{n}편</span>
+          </div>
+          {recent_html}
+        </div></li>""")
     board_rows.append(f'<ul class="boards" style="margin-bottom:38px">\n' + '\n'.join(rows) + '\n</ul>')
 
 home_body = f"""
@@ -238,7 +249,7 @@ home_body = f"""
     </section>
 
     <section class="section">
-      <div class="sec-head"><h2>게시판</h2><span class="more">여덟 개의 방</span></div>
+      <div class="sec-head"><h2>게시판</h2><span class="more">일곱 개의 방</span></div>
       {board_rows[0]}
       <p class="sec-head" style="margin:0 0 12px"><span class="more" style="letter-spacing:.16em;color:#b3a58c;font-size:10.5px">오래된 서랍</span></p>
       {board_rows[1]}
@@ -246,9 +257,41 @@ home_body = f"""
 
     <section class="section">
       <div class="sec-head"><h2>사진</h2><a class="more" href="board/sajin.html">테마갤러리 →</a></div>
-      <div class="strip">
-        {''.join(strip)}
+      <div class="slideshow" id="home-slideshow">
+        <div class="slides">
+          {''.join(slides)}
+        </div>
+        <button type="button" class="s-btn s-prev" aria-label="이전 사진">‹</button>
+        <button type="button" class="s-btn s-next" aria-label="다음 사진">›</button>
+        <span class="s-count">1 / {slide_total}</span>
       </div>
+      <script>
+      (function(){{
+        var box=document.getElementById('home-slideshow');if(!box)return;
+        var items=box.querySelectorAll('.slide'),cnt=box.querySelector('.s-count');
+        var cur=0,tot=items.length,timer=null;if(tot<2)return;
+        function show(n){{
+          items[cur].classList.remove('active');
+          cur=(n+tot)%tot;
+          items[cur].classList.add('active');
+          if(cnt)cnt.textContent=(cur+1)+' / '+tot;
+        }}
+        function start(){{stop();timer=setInterval(function(){{show(cur+1);}},4000);}}
+        function stop(){{if(timer){{clearInterval(timer);timer=null;}}}}
+        box.querySelector('.s-prev').addEventListener('click',function(e){{e.preventDefault();show(cur-1);start();}});
+        box.querySelector('.s-next').addEventListener('click',function(e){{e.preventDefault();show(cur+1);start();}});
+        box.addEventListener('mouseenter',stop);
+        box.addEventListener('mouseleave',start);
+        var sx=0;
+        box.addEventListener('touchstart',function(e){{sx=e.touches[0].clientX;stop();}},{{passive:true}});
+        box.addEventListener('touchend',function(e){{
+          var dx=e.changedTouches[0].clientX-sx;
+          if(Math.abs(dx)>40)show(dx<0?cur+1:cur-1);
+          start();
+        }},{{passive:true}});
+        start();
+      }})();
+      </script>
     </section>
   </div>
 </main>
@@ -326,7 +369,6 @@ for key in ORDER:
   <header class="page-head{' wide' if is_photo else ''}">
     <p class="eyebrow">생활의 단편</p>
     <h1>{b['name']}</h1>
-    <p class="desc">{b['desc']}</p>
     <p class="facts">글 {len(items)}편{f' · {pg}/{pages}쪽' if pages > 1 else ''}</p>
   </header>
   {listing}
@@ -429,7 +471,7 @@ archive_body = f"""
   <header class="page-head">
     <p class="eyebrow">ARCHIVE</p>
     <h1>전체 글</h1>
-    <p class="desc">2003년부터 2026년까지, 여덟 개의 방에 남긴 글 {len(posts)}편.</p>
+    <p class="desc">2003년부터 2026년까지, 일곱 개의 방에 남긴 글 {len(posts)}편.</p>
     <p class="facts">글 {len(posts)}편 · 사진 {sum(len(p['imgs']) for p in posts)}장</p>
   </header>
   <div class="board-jump">{jump}</div>
