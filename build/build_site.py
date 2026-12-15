@@ -109,7 +109,7 @@ def head(root, title, desc, extra='', og_image=None, canonical=None):
 <meta name="naver-site-verification" content="ead86a111e8d279d0c57f8be4c1a7373e1ada2e5">
 <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{root}css/fonts.css">
-<link rel="stylesheet" href="{root}css/site.css?v=20261215b">{can}{extra}
+<link rel="stylesheet" href="{root}css/site.css?v=20261215c">{can}{extra}
 </head>"""
 
 def header(root, active=None):
@@ -236,9 +236,6 @@ for group, label in (('main', '주로 쓰는 곳'), ('drawer', '오래된 서랍
 home_body = f"""
 <main>
   <section class="hero">
-    <p class="kicker">A QUIET PLACE FOR ORDINARY DAYS</p>
-    <h1>생활의 단편</h1>
-    <div class="rule"></div>
     <div class="ticker-wrap" aria-label="낮고 은밀한 몸짓으로 치열하게 살아 움직이는 생활의 단편 속으로 망명해버린 남자의 기록">
       <div class="ticker-track">
         <span class="ticker-text">낮고 은밀한 몸짓으로 치열하게 살아 움직이는 생활의 단편 속으로 망명해버린 남자의 기록</span>
