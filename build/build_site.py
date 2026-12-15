@@ -398,6 +398,117 @@ for key in ORDER:
                           canonical=fname))
         sitemap_add(fname, items[0]['date'][:10] if items else site_lastmod, 'weekly', '0.8')
 
+# ---------------------------------------------------------------- 옛 글 강제 줄바꿈 정리
+# 옛 글(카페24 시절)은 편집기 폭 40~55자에 맞춰 본문 곳곳에 <br> 를 강제로 끼워 넣었다.
+# 그대로 두면 넓은 화면에서 줄마다 뚝뚝 끊겨 보이므로, 화면에 그릴 때만 <br> 를 걷어 낸다.
+# 원본 글(content/posts/*.json)은 손대지 않는다.
+# 산문 문단 안에서 줄이 이어지는 것만 붙이고, 시·대화문·번호 매긴 목록처럼 일부러 끊은 줄은 그대로 둔다.
+BR_TAG = re.compile(r'<br\s*/?>')
+TAG_RE = re.compile(r'<[^>]+>')
+HANGUL = re.compile(r'[가-힣]')
+# 줄 첫머리에 오면 목록·인용으로 보는 표시
+LINE_MARK = re.compile(r'^(?:[-–—]\s|[·•*※→←◈▶▲◆]|\d{1,2}\s*[.)]|[①-⑳]|[가-힣]\s*[.)]\s)')
+# 이 글자로 줄이 끝나면 끊은 채로 둔다 (따옴표·괄호·쌍점 뒤)
+LINE_OPEN_END = ('-', '–', '—', '·', '•', '※', ':', '"', '“', '(', '[')
+
+# 앞줄 끝이 이것으로 끝나면 어절이 끝난 것으로 보고 띄어 쓴다 (조사·어말어미)
+CLOSING_TAIL = [
+    '에서는', '에서도', '에게는', '으로는', '으로서', '으로써', '에서', '에게', '에게서', '으로',
+    '까지', '부터', '보다', '처럼', '마냥', '마다', '조차', '마저', '밖에', '한테', '께서',
+    '이라고', '이라는', '이란', '이라도', '이라면', '이지만', '이며', '이고', '이나', '이든',
+    '입니다', '이었다', '였다', '이다', '는데', '지만', '다면', '다가', '었고', '았고',
+    '은', '는', '이', '가', '을', '를', '의', '에', '도', '만', '과', '와', '로', '나', '랑', '께',
+    '서', '며', '하고', '하지', '하면', '해서', '하게', '하는', '한', '할', '하여',
+    '다', '요', '죠', '네', '냐', '니', '까', '자', '야', '어', '아', '여', '지', '게', '면', '고',
+    '져', '졌', '워',
+    '있는', '없는', '않는', '되는', '받는', '같은', '나는', '다는', '라는', '기는', '하기는',
+    '리를', '음을', '들이', '지는', '없이', '다시', '대로', '거나',
+]
+# 뒷줄 첫 어절이 통째로 이것이면 앞 어절에 붙여 쓴다 (조사와 짧은 어미)
+ATTACH_EXACT = [
+    '을', '를', '이', '가', '은', '는', '의', '에', '도', '만', '과', '와',
+    '들이', '들을', '들은', '들의', '까지', '부터', '보다', '처럼', '에게', '에게서', '에서',
+    '으로', '으로서', '으로써', '이며', '이나', '이란', '이라는', '이었', '였다', '이라고',
+    '이라도', '이라면', '이지만', '이든', '이다', '입니다',
+    '하는', '하고', '한다', '했다', '하며', '하면', '해서', '하지', '하다', '해', '하기',
+    '되는', '되어', '되고', '지고', '지는', '진', '질',
+]
+# 뒷줄이 이것으로 시작하면 앞 어절에 붙는 어미 — 단어 첫머리로는 거의 쓰이지 않는 것만
+ENDING_HEAD = ['하였', '했', '하여', '스럽', '스러', '롭', '되지', '지더', '지나', '지지', '지도', '졌']
+
+# 위 규칙만으로는 판단이 서는 곳이 있어서, 옛 글 본문 전체의 띄어쓰기를 미리 계산해 둔 목록을 쓴다.
+# (build/wrap_joins.json — '앞 네 글자|뒷 네 글자' 꼴. 목록에 있으면 붙여 쓰고, 없으면 위 규칙을 따른다.)
+WRAP_JOINS = set()
+_wrap_file = os.path.join(REPO, 'build', 'wrap_joins.json')
+if os.path.exists(_wrap_file):
+    try:
+        with open(_wrap_file, encoding='utf-8') as _f:
+            WRAP_JOINS = set(json.load(_f).get('붙여쓰기', []))
+    except Exception:
+        WRAP_JOINS = set()
+
+def _visible(s):
+    return html.unescape(TAG_RE.sub('', s)).replace('\xa0', ' ')
+
+def _vlen(s):
+    return len(_visible(s).strip())
+
+def _indented(s):
+    return re.match(r'[ \t\u3000]{2,}', s.lstrip('\r\n')) is not None
+
+def _first_eojeol(s):
+    m = re.match(r'\S{0,15}', s)
+    return re.sub(r'[^가-힣]', '', m.group(0)) if m else ''
+
+def join_gap(left, right):
+    '''줄이 이어지는 자리에 넣을 것 — 띄어쓰기 한 칸 또는 아무것도.'''
+    if not left or not right:
+        return ' '
+    if not HANGUL.match(left[-1]) or not HANGUL.match(right[0]):
+        return ' '
+    if (left[-4:] + '|' + right[:4]) in WRAP_JOINS:
+        return ''
+    for s in CLOSING_TAIL:
+        if left.endswith(s):
+            return ' '
+    if _first_eojeol(right) in ATTACH_EXACT:
+        return ''
+    for s in ENDING_HEAD:
+        if right.startswith(s):
+            return ''
+    return ' '
+
+def unwrap_paragraph(inner):
+    parts = re.split(r'(<br\s*/?>)', inner)
+    texts, seps = parts[0::2], parts[1::2]
+    if len(texts) < 2:
+        return inner
+    lens = [_vlen(t) for t in texts]
+    heads = lens[:-1]
+    med = sorted(heads)[len(heads) // 2]
+    keep_all = med < 22            # 줄마다 짧으면 시·대화문·목록으로 보고 그대로 둔다
+    out = texts[0]
+    for i, sep in enumerate(seps):
+        nxt = texts[i + 1]
+        vis_next = _visible(nxt)
+        bare = vis_next.lstrip()
+        keep = (keep_all
+                or lens[i] < 18                          # 앞줄이 짧으면 일부러 끊은 줄
+                or _indented(vis_next)                    # 들여쓴 줄
+                or LINE_MARK.match(bare) is not None      # 번호·점·따옴표로 시작하는 줄
+                or _visible(texts[i]).rstrip().endswith(LINE_OPEN_END))
+        if keep:
+            out += sep + nxt
+        else:
+            gap = join_gap(_visible(out).rstrip(), bare)
+            out = out.rstrip() + gap + nxt.lstrip()
+    return out
+
+def unwrap_body(body):
+    return re.sub(r'<p>(.*?)</p>',
+                  lambda m: '<p>' + unwrap_paragraph(m.group(1)) + '</p>',
+                  body, flags=re.S)
+
 # ---------------------------------------------------------------- 글
 def fmt_size(n):
     if not n:
@@ -421,10 +532,12 @@ for key in ORDER:
         # 사진: 갤러리는 본문 위, 나머지는 본문 아래
         position = p.get('position') or ('above' if key == 'gallery' else 'below')
         figs = ''.join(figure(x, f"{p['title']} · {p['yy.mm.dd']}" if (key == 'gallery' and i == 0) else None) for i, x in enumerate(p['imgs']))
+        # 본문은 옛 강제 줄바꿈을 걷어 낸 뒤에 그린다 (원본 p['body'] 는 그대로 둔다)
+        prose = unwrap_body(p['body'])
         if position == 'above' and figs:
-            article_inner = figs + f'<div class="prose">{p["body"]}</div>'
+            article_inner = figs + f'<div class="prose">{prose}</div>'
         else:
-            article_inner = f'<div class="prose">{p["body"]}</div>'
+            article_inner = f'<div class="prose">{prose}</div>'
             if figs:
                 article_inner += f'<div class="figlabel">사진</div>' + figs
         file_links = ''
