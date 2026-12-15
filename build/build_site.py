@@ -198,7 +198,7 @@ for i, p in enumerate([x for x in by_board['gallery'] if x['imgs']]):
 slide_total = len(slides)
 
 latest_items = []
-for p in latest[:6]:
+for p in latest[:3]:
     latest_items.append(f"""<li><a href="{p['url']}">
         <span class="d">{p['yy.mm.dd']}</span>
         <span class="t">{esc(p['title'])}<small>{esc(p['excerpt'][:84])}</small></span>
