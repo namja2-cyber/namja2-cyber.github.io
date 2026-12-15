@@ -200,9 +200,9 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
   <div class="lock-card">
     <div class="brush">생활의 단편</div>
     <div class="sub">관리자 글쓰기</div>
-    <form id="lockForm" autocomplete="on">
+    <form id="lockForm" autocomplete="off">
       <label for="key">관리자 열쇠</label>
-      <input id="key" type="password" name="password" autocomplete="current-password"
+      <input id="key" type="password" name="satnam_admin_token" autocomplete="new-password"
              placeholder="열쇠를 붙여 넣으세요" spellcheck="false" autocapitalize="off">
       <p class="note">한 번만 넣으면 이 폰·컴퓨터에서는 다음부터 바로 열립니다.<br>
       열쇠는 형님만 아는 암호 같은 것이니, 남에게 보여 주지 마세요.</p>
@@ -553,10 +553,24 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
   }
 
   /* ── 잠금 풀기 ───────────────────────────────────────── */
+  // 크롬이 예전에 저장해 둔 다른 비밀번호를 #key 칸에 슬쩍 채워 넣는 일이 있다.
+  // 저장된 열쇠가 없을 때는 브라우저가 채운 값만 지우고, 직접 치거나 붙여 넣은 값은 건드리지 않는다.
+  let keyTyped=false;
+  ['keydown','paste'].forEach(ev=>$('#key').addEventListener(ev, ()=>{ keyTyped=true; }));
+  function clearBrowserFilledKey(){
+    const wipe=()=>{
+      const el=$('#key');
+      if(el && !keyTyped && !localStorage.getItem(KEY_STORE)) el.value='';
+    };
+    wipe();
+    // 자동 채우기는 화면이 뜬 뒤 조금 늦게 들어오기도 해서 몇 번 더 살핀다.
+    [150,500,1200,2500].forEach(ms=>setTimeout(wipe,ms));
+  }
   function showLock(msg){
     lock.classList.remove('hide'); app.classList.add('hide');
     lockMsg.textContent=msg||'';
     lockMsg.classList.toggle('err',!!msg);
+    if(!localStorage.getItem(KEY_STORE)) clearBrowserFilledKey();
     setTimeout(()=>{ const el=$('#key'); if(el && !msg) el.focus(); },80);
   }
   function showApp(){
