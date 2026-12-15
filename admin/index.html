@@ -556,15 +556,15 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
   // 크롬이 예전에 저장해 둔 다른 비밀번호를 #key 칸에 슬쩍 채워 넣는 일이 있다.
   // 저장된 열쇠가 없을 때는 브라우저가 채운 값만 지우고, 직접 치거나 붙여 넣은 값은 건드리지 않는다.
   let keyTyped=false;
-  ['keydown','paste'].forEach(ev=>$('#key').addEventListener(ev, ()=>{ keyTyped=true; }));
+  ['keydown','paste','drop'].forEach(ev=>$('#key').addEventListener(ev, ()=>{ keyTyped=true; }));
   function clearBrowserFilledKey(){
     const wipe=()=>{
       const el=$('#key');
       if(el && !keyTyped && !localStorage.getItem(KEY_STORE)) el.value='';
     };
     wipe();
-    // 자동 채우기는 화면이 뜬 뒤 조금 늦게 들어오기도 해서 몇 번 더 살핀다.
-    [150,500,1200,2500].forEach(ms=>setTimeout(wipe,ms));
+    // 자동 채우기는 화면이 뜬 뒤 조금 늦게 들어오기도 해서 몇 초 동안 몇 번 더 살핀다.
+    [150,500,1200,2500,4000].forEach(ms=>setTimeout(wipe,ms));
   }
   function showLock(msg){
     lock.classList.remove('hide'); app.classList.add('hide');
