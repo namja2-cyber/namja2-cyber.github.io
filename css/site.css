@@ -95,8 +95,8 @@ img{max-width:100%}
 .boards .name{font-family:var(--serif);font-size:18px;font-weight:600;color:#2b241d}
 .boards .n{font-size:11.5px;color:#8d8069;letter-spacing:.05em;white-space:nowrap}
 .boards .board-link:hover .name{color:var(--accent)}
-.boards .recent-box{position:relative;margin-top:10px;padding:5px 13px;background:rgba(255,251,244,.82);border:1px solid #dfd2bc;border-radius:4px 12px 12px 12px}
-.boards .recent-box::before{content:"";position:absolute;top:-6px;left:14px;width:10px;height:10px;background:rgba(255,251,244,.82);
+.boards .recent-box{position:relative;margin-top:12px;padding:5px 13px;background:rgba(255,251,244,.82);border:1px solid #dfd2bc;border-radius:10px}
+.boards .recent-box::before{content:"";position:absolute;top:-6px;left:18px;width:10px;height:10px;background:rgba(255,251,244,.82);
   border-left:1px solid #dfd2bc;border-top:1px solid #dfd2bc;transform:rotate(45deg)}
 .boards .recent-item{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #efe6d5;font-size:12.5px;color:#574d40}
 .boards .recent-item:last-child{border-bottom:none}

@@ -109,7 +109,7 @@ def head(root, title, desc, extra='', og_image=None, canonical=None):
 <meta name="naver-site-verification" content="ead86a111e8d279d0c57f8be4c1a7373e1ada2e5">
 <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{root}css/fonts.css">
-<link rel="stylesheet" href="{root}css/site.css?v=20261214e">{can}{extra}
+<link rel="stylesheet" href="{root}css/site.css?v=20261215a">{can}{extra}
 </head>"""
 
 def header(root, active=None):
@@ -258,7 +258,7 @@ home_body = f"""
     </section>
 
     <section class="section">
-      <div class="sec-head"><h2>게시판</h2><span class="more">네 개의 방</span></div>
+      <div class="sec-head" style="justify-content:flex-end"><span class="more">네 개의 방</span></div>
       {board_rows[0]}
     </section>
 
