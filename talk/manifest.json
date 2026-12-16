@@ -1,0 +1,16 @@
+{
+  "id": "/talk/",
+  "name": "피망 전달창",
+  "short_name": "피망 전달창",
+  "description": "피망과 노트북 사이 글·링크 전달창",
+  "lang": "ko",
+  "start_url": "/talk/",
+  "scope": "/talk/",
+  "display": "standalone",
+  "background_color": "#f6f0e3",
+  "theme_color": "#f6f0e3",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
