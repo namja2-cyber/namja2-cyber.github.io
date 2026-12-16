@@ -59,6 +59,18 @@
       "sender": "pimang",
       "text": "https://namja2-cyber.github.io/talk/",
       "time": "2026-12-16 14:34"
+    },
+    {
+      "id": "msg_1797417205_devmgmt",
+      "sender": "pimang",
+      "text": "devmgmt.msc",
+      "time": "2026-12-16 19:33"
+    },
+    {
+      "id": "msg_1797417205_reboot",
+      "sender": "pimang",
+      "text": "shutdown /r /t 0",
+      "time": "2026-12-16 19:33"
     }
   ]
 }
