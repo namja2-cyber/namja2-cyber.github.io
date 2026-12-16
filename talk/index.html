@@ -171,6 +171,7 @@ button,input,textarea{font-family:inherit;font-size:inherit;color:inherit}
         <span class="sw" aria-hidden="true"></span>자동 5초
       </button>
       <button class="pill" id="refreshBtn" type="button">↻ 새로고침</button>
+      <button class="pill" id="popBtn" type="button" title="작은 새 창으로 띄웁니다">↗ 새 창</button>
       <button class="pill" id="logoutBtn" type="button" title="이 브라우저의 열쇠를 지우고 잠급니다">열쇠 변경</button>
     </div>
   </header>
@@ -619,6 +620,10 @@ button,input,textarea{font-family:inherit;font-size:inherit;color:inherit}
   });
   $('#logoutBtn').addEventListener('click', ()=>{
     lockWith('잠갔습니다. 열쇠를 다시 넣으시면 열립니다.');
+  });
+  $('#popBtn').addEventListener('click', ()=>{
+    const w=window.open(location.href,'pimang_talk','width=460,height=760,resizable=yes,scrollbars=yes');
+    if(w){ try{ w.focus(); }catch(e){} }
   });
 
   /* ── 시작 ───────────────────────────────────────────── */
