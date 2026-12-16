@@ -10,7 +10,7 @@ CONTENT = os.path.join(REPO, 'content', 'posts')
 BASE_URL = 'https://namja2-cyber.github.io'
 
 # 그대로 복사해 넣을 정적 자산 (저장소 뿌리에 있다)
-ASSETS = ['css', 'js', 'fonts', 'images', 'img', 'files', 'memo', 'mini-pickle']
+ASSETS = ['css', 'js', 'fonts', 'images', 'img', 'files', 'memo', 'mini-pickle', 'talk']
 ASSET_FILES = ['favicon.svg']
 
 BOARDS = {
@@ -751,7 +751,7 @@ admin_src = os.path.join(REPO, 'admin')
 if os.path.isdir(admin_src):
     shutil.copytree(admin_src, os.path.join(SITE, 'admin'), dirs_exist_ok=True)
 
-# 검색 로봇 안내 (robots.txt) — 일반 페이지는 모두 열고, 관리자 화면과 비밀 메모장만 막는다.
+# 검색 로봇 안내 (robots.txt) — 일반 페이지는 모두 열고, 관리자 화면·비밀 메모장·전달창은 막는다.
 with open(os.path.join(SITE, 'robots.txt'), 'w', encoding='utf-8') as f:
     f.write('# 생활의 단편\n'
             'User-agent: *\n'
@@ -759,6 +759,7 @@ with open(os.path.join(SITE, 'robots.txt'), 'w', encoding='utf-8') as f:
             'Disallow: /admin/\n'
             'Disallow: /memo/\n'
             'Disallow: /mini-pickle/\n'
+            'Disallow: /talk/\n'
             '\n'
             f'Sitemap: {BASE_URL}/sitemap.xml\n')
 
