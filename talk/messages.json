@@ -71,6 +71,12 @@
       "sender": "pimang",
       "text": "shutdown /r /t 0",
       "time": "2026-12-16 19:33"
+    },
+    {
+      "id": "msg_1797417544_remotemouse",
+      "sender": "pimang",
+      "text": "Remote Mouse 노트북용 설치 파일 (크롬 주소창에 붙여넣기 → Enter)\nhttps://www.remotemouse.net/downloads/RemoteMouse.exe",
+      "time": "2026-12-16 19:39"
     }
   ]
 }
