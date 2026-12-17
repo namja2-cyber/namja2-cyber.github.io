@@ -77,6 +77,19 @@
       "sender": "pimang",
       "text": "Remote Mouse 노트북용 설치 파일 (크롬 주소창에 붙여넣기 → Enter)\nhttps://www.remotemouse.net/downloads/RemoteMouse.exe",
       "time": "2026-12-16 19:39"
+    },
+    {
+      "id": "msg_1797497404_bagpattern",
+      "sender": "pimang",
+      "text": "심플 가죽 손가방 (250×120×60mm) 1:1 A4 실물 패턴 PDF\n※ 인쇄 시 반드시 [실제 크기(100%)] 선택, [용지에 맞춤] 해제",
+      "time": "2026-12-17 17:52",
+      "attachments": [
+        {
+          "path": "talk/files/bag_pattern_250x120_a4.pdf",
+          "name": "가죽손가방_250x120_패턴_A4실물.pdf",
+          "size": 74036
+        }
+      ]
     }
   ]
 }
