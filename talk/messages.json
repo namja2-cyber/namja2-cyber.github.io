@@ -90,6 +90,19 @@
           "size": 74036
         }
       ]
+    },
+    {
+      "id": "msg_1797497554_bagpattern_5mm",
+      "sender": "pimang",
+      "text": "5mm 간격 바늘구멍 추가본 (1:1 A4 실물 패턴)",
+      "time": "2026-12-17 17:55",
+      "attachments": [
+        {
+          "path": "talk/files/bag_pattern_250x120_a4.pdf",
+          "name": "가죽손가방_250x120_패턴_A4실물_5mm.pdf",
+          "size": 77558
+        }
+      ]
     }
   ]
 }
