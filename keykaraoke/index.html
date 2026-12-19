@@ -16,54 +16,51 @@
           <span class="brand-mark" aria-hidden="true"><span></span><span></span></span>
           <span>키골라</span>
         </a>
-        <span class="topbar-tag"><span class="live-dot"></span> 내 키로 골라 부르기</span>
       </header>
 
       <main>
-        <section class="intro" aria-labelledby="page-title">
-          <div class="eyebrow"><span class="eyebrow-line"></span> YOUR NIGHT, YOUR KEY</div>
-          <h1 id="page-title">오늘은 어떤 노래를<br /><span>내 키로</span> 불러볼까요?</h1>
-          <p class="intro-copy">원곡부터 남자키·여자키 버전까지 찾아보고,<br class="desktop-break" /> 편한 빠르기로 맞춰보세요.</p>
-        </section>
-
         <section class="search-panel" aria-label="노래 검색">
+          <div class="search-mode" role="group" aria-label="검색 종류">
+            <button type="button" class="search-mode-button active" data-search-mode="song" aria-pressed="true">곡 제목</button>
+            <button type="button" class="search-mode-button" data-search-mode="artist" aria-pressed="false">가수 이름</button>
+          </div>
           <form id="songSearch" class="search-form">
-            <label class="sr-only" for="songQuery">곡 제목 또는 가수</label>
+            <label class="sr-only" for="songQuery">곡 제목 또는 가수 이름</label>
             <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg>
-            <input id="songQuery" type="search" placeholder="곡 제목이나 가수를 입력해요" autocomplete="off" maxlength="120" />
-            <button class="search-button" type="submit">곡 찾기 <span aria-hidden="true">↗</span></button>
+            <input id="songQuery" type="search" placeholder="곡 제목을 입력해요" autocomplete="off" maxlength="120" />
+            <button class="search-button" type="submit">검색 <span aria-hidden="true">↗</span></button>
           </form>
-          <div class="search-hint"><span class="hint-spark" aria-hidden="true">✦</span><span id="searchHint">검색하면 세 가지 키 버전을 한 번에 찾아볼게요.</span></div>
         </section>
 
-        <section class="key-section" aria-labelledby="key-heading">
-          <div class="section-heading">
-            <div><p class="section-kicker">CHOOSE YOUR VERSION</p><h2 id="key-heading">어떤 키로 찾아볼까요?</h2></div>
-            <span class="section-count">01 <i>/</i> 03</span>
-          </div>
+        <section class="key-section" aria-label="키별 YouTube 검색">
           <div class="key-list">
             <a class="key-option original" id="searchOriginal" href="https://www.youtube.com/results?search_query=노래방+MR+원키" target="_blank" rel="noopener noreferrer">
               <span class="key-icon original-icon" aria-hidden="true"><span>♪</span></span>
-              <span class="key-copy"><strong>원곡 키</strong><small>Original version</small></span>
-              <span class="key-action">YouTube에서 찾기 <b aria-hidden="true">↗</b></span>
+              <span class="key-copy"><strong>원곡 키</strong></span>
+              <span class="key-action">검색 <b aria-hidden="true">↗</b></span>
             </a>
             <a class="key-option male" id="searchMale" href="https://www.youtube.com/results?search_query=노래방+남자키+MR" target="_blank" rel="noopener noreferrer">
               <span class="key-icon male-icon" aria-hidden="true"><span>♂</span></span>
-              <span class="key-copy"><strong>남자키</strong><small>Male key version</small></span>
-              <span class="key-action">YouTube에서 찾기 <b aria-hidden="true">↗</b></span>
+              <span class="key-copy"><strong>남자키</strong></span>
+              <span class="key-action">검색 <b aria-hidden="true">↗</b></span>
             </a>
             <a class="key-option female" id="searchFemale" href="https://www.youtube.com/results?search_query=노래방+여자키+MR" target="_blank" rel="noopener noreferrer">
               <span class="key-icon female-icon" aria-hidden="true"><span>♀</span></span>
-              <span class="key-copy"><strong>여자키</strong><small>Female key version</small></span>
-              <span class="key-action">YouTube에서 찾기 <b aria-hidden="true">↗</b></span>
+              <span class="key-copy"><strong>여자키</strong></span>
+              <span class="key-action">검색 <b aria-hidden="true">↗</b></span>
             </a>
           </div>
-          <p class="key-note"><span aria-hidden="true">ⓘ</span> 키별로 녹음된 버전을 검색해요. 앱에서 음정을 직접 바꾸지는 않아요.</p>
         </section>
+
+        <details id="recentPanel" class="recent-panel" hidden>
+          <summary>최근 곡 <span id="recentCount" class="recent-count"></span></summary>
+          <div id="recentList" class="recent-list"></div>
+          <button id="clearRecent" class="clear-recent" type="button">기록 지우기</button>
+        </details>
 
         <section class="player-section" aria-labelledby="player-heading">
           <div class="section-heading player-heading">
-            <div><p class="section-kicker">NOW SINGING</p><h2 id="player-heading">선택한 영상 재생하기</h2></div>
+            <div><h2 id="player-heading">재생</h2></div>
             <span class="youtube-label"><span class="yt-play" aria-hidden="true">▶</span> YouTube</span>
           </div>
           <form id="videoForm" class="video-form">
@@ -74,12 +71,11 @@
           <div class="player-frame">
             <div id="playerPlaceholder" class="player-placeholder">
               <div class="placeholder-disc"><span>▶</span></div>
-              <strong>부를 영상을 여기에 불러와요</strong>
-              <p>YouTube 검색 결과에서 영상을 고른 뒤<br />링크를 복사해 위 칸에 붙여넣어 주세요.</p>
+              <strong>YouTube 영상 링크 붙여넣기</strong>
             </div>
             <div id="player" class="youtube-player" aria-label="YouTube 영상 플레이어"></div>
           </div>
-          <p id="playerStatus" class="player-status" role="status" aria-live="polite">검색 결과에서 원하는 키 버전을 먼저 골라보세요.</p>
+          <p id="playerStatus" class="player-status" role="status" aria-live="polite">영상을 선택해 링크를 붙여넣으세요.</p>
         </section>
 
         <section class="speed-section" aria-labelledby="speed-heading">
@@ -96,7 +92,6 @@
         </section>
       </main>
 
-      <footer class="footer"><span class="footer-mark">♪</span><span>키골라</span><span class="footer-divider">·</span><span>점수도 녹음도 없이, 가볍게 한 곡</span></footer>
     </div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script src="./core.js" defer></script>

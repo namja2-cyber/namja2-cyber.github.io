@@ -8,6 +8,8 @@
     male: '노래방 MR 남자키',
     female: '노래방 MR 여자키',
   };
+  const recentStorageKey = 'keykaraoke:recent:v1';
+  const recentLimit = 10;
 
   function buildSearchUrl(kind, query) {
     if (!Object.prototype.hasOwnProperty.call(suffixes, kind)) {
@@ -37,5 +39,42 @@
     return null;
   }
 
-  return { buildSearchUrl, parseVideoId };
+  function isRecentRecord(record) {
+    return Boolean(
+      record && typeof record.query === 'string' && record.query.trim() &&
+      ['song', 'artist'].includes(record.searchMode) &&
+      Object.prototype.hasOwnProperty.call(suffixes, record.kind),
+    );
+  }
+
+  function readRecentSearches(storage) {
+    try {
+      const entries = JSON.parse(storage.getItem(recentStorageKey) || '[]');
+      return Array.isArray(entries) ? entries.filter(isRecentRecord).slice(0, recentLimit) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveRecentSearch(storage, entry) {
+    const query = String(entry?.query ?? '').trim();
+    const record = {
+      query,
+      searchMode: entry?.searchMode,
+      kind: entry?.kind,
+      savedAt: Date.now(),
+    };
+    if (!isRecentRecord(record)) throw new TypeError('Invalid recent search record');
+    const identity = (item) => `${item.query.toLocaleLowerCase()}\u0000${item.searchMode}\u0000${item.kind}`;
+    const updated = [record, ...readRecentSearches(storage).filter((item) => identity(item) !== identity(record))]
+      .slice(0, recentLimit);
+    storage.setItem(recentStorageKey, JSON.stringify(updated));
+    return updated;
+  }
+
+  function clearRecentSearches(storage) {
+    storage.removeItem(recentStorageKey);
+  }
+
+  return { buildSearchUrl, parseVideoId, readRecentSearches, saveRecentSearch, clearRecentSearches };
 });

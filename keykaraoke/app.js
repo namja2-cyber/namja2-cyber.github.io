@@ -1,14 +1,18 @@
 (() => {
-  const { buildSearchUrl, parseVideoId } = window.KaraokeCore;
+  const { buildSearchUrl, parseVideoId, readRecentSearches, saveRecentSearch, clearRecentSearches } = window.KaraokeCore;
   const queryInput = document.getElementById('songQuery');
   const searchForm = document.getElementById('songSearch');
-  const searchHint = document.getElementById('searchHint');
   const videoForm = document.getElementById('videoForm');
   const videoInput = document.getElementById('videoUrl');
   const status = document.getElementById('playerStatus');
   const placeholder = document.getElementById('playerPlaceholder');
   const playerNode = document.getElementById('player');
   const toast = document.getElementById('toast');
+  const recentPanel = document.getElementById('recentPanel');
+  const recentCount = document.getElementById('recentCount');
+  const recentList = document.getElementById('recentList');
+  const clearRecentButton = document.getElementById('clearRecent');
+  const searchModeButtons = [...document.querySelectorAll('.search-mode-button')];
   const searchLinks = {
     original: document.getElementById('searchOriginal'),
     male: document.getElementById('searchMale'),
@@ -26,17 +30,50 @@
   let pendingVideoId = null;
   let toastTimer = null;
   let selectedSpeed = 1;
+  let searchMode = 'song';
 
-  function updateSearches(query, announce = false) {
+  function setSearchMode(mode) {
+    searchMode = mode;
+    searchModeButtons.forEach((button) => {
+      const selected = button.dataset.searchMode === mode;
+      button.classList.toggle('active', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+    queryInput.placeholder = mode === 'artist' ? '가수 이름을 입력해요' : '곡 제목을 입력해요';
+    queryInput.setAttribute('aria-label', mode === 'artist' ? '가수 이름' : '곡 제목');
+  }
+
+  function updateSearches(query) {
     const cleaned = query.trim();
     Object.entries(searchLinks).forEach(([kind, link]) => {
       link.href = buildSearchUrl(kind, cleaned);
     });
-    if (announce) {
-      searchHint.textContent = cleaned
-        ? `“${cleaned}”의 원곡·남자키·여자키 검색을 준비했어요.`
-        : '곡 제목이나 가수를 먼저 입력해 주세요.';
+  }
+
+  function renderRecentSearches() {
+    let entries = [];
+    try {
+      entries = readRecentSearches(window.localStorage);
+    } catch (_) {
+      entries = [];
     }
+    recentList.replaceChildren();
+    recentPanel.hidden = entries.length === 0;
+    recentCount.textContent = entries.length ? `${entries.length}` : '';
+    entries.forEach((entry) => {
+      const link = document.createElement('a');
+      link.className = 'recent-item';
+      link.href = buildSearchUrl(entry.kind, entry.query);
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.setAttribute('aria-label', `${entry.query}, ${labels[entry.kind]} YouTube 검색 다시 열기`);
+      const queryLabel = document.createElement('strong');
+      queryLabel.textContent = entry.query;
+      const detail = document.createElement('span');
+      detail.textContent = `${entry.searchMode === 'artist' ? '가수' : '곡'} · ${labels[entry.kind]}`;
+      link.append(queryLabel, detail);
+      recentList.append(link);
+    });
   }
 
   function showToast(message) {
@@ -148,7 +185,7 @@
     event.preventDefault();
     const query = queryInput.value.trim();
     if (!query) {
-      updateSearches('', true);
+      updateSearches('');
       queryInput.focus();
       return;
     }
@@ -158,21 +195,29 @@
 
   queryInput.addEventListener('input', () => updateSearches(queryInput.value));
 
+  searchModeButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      setSearchMode(button.dataset.searchMode);
+      queryInput.focus();
+    });
+  });
+
   Object.entries(searchLinks).forEach(([kind, link]) => {
     link.addEventListener('click', (event) => {
       const query = queryInput.value.trim();
       if (!query) {
         event.preventDefault();
-        updateSearches('', true);
+        updateSearches('');
         queryInput.focus();
         showToast('먼저 곡 제목이나 가수를 입력해 주세요.');
         return;
       }
       link.href = buildSearchUrl(kind, query);
       try {
-        sessionStorage.setItem('keykaraoke:lastSearch', JSON.stringify({ query, kind, label: labels[kind] }));
+        saveRecentSearch(window.localStorage, { query, searchMode, kind });
+        renderRecentSearches();
       } catch (_) {
-        // Search still works when browser storage is unavailable.
+        showToast('브라우저에서 최근 곡을 저장할 수 없어요.');
       }
       status.textContent = `${labels[kind]} 검색 결과에서 영상을 고른 뒤 링크를 붙여넣어 주세요.`;
     });
@@ -216,6 +261,18 @@
     });
   });
 
+  clearRecentButton.addEventListener('click', () => {
+    try {
+      clearRecentSearches(window.localStorage);
+      renderRecentSearches();
+      showToast('최근 곡 기록을 지웠어요.');
+    } catch (_) {
+      showToast('기록을 지우지 못했어요.');
+    }
+  });
+
+  setSearchMode(searchMode);
   updateSearches('');
+  renderRecentSearches();
   loadYouTubeApi();
 })();
