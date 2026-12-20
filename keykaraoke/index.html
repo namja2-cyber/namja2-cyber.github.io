@@ -11,23 +11,12 @@
   </head>
   <body>
     <div class="app-shell">
-      <header class="topbar">
-        <a class="brand" href="./" aria-label="키골라 홈">
-          <span class="brand-mark" aria-hidden="true"><span></span><span></span></span>
-          <span>키골라</span>
-        </a>
-      </header>
-
       <main>
         <section class="search-panel" aria-label="노래 검색">
-          <div class="search-mode" role="group" aria-label="검색 종류">
-            <button type="button" class="search-mode-button active" data-search-mode="song" aria-pressed="true">곡 제목</button>
-            <button type="button" class="search-mode-button" data-search-mode="artist" aria-pressed="false">가수 이름</button>
-          </div>
           <form id="songSearch" class="search-form">
             <label class="sr-only" for="songQuery">곡 제목 또는 가수 이름</label>
             <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg>
-            <input id="songQuery" type="search" placeholder="곡 제목을 입력해요" autocomplete="off" maxlength="120" />
+            <input id="songQuery" type="search" placeholder="곡 제목 또는 가수 이름을 입력해요" aria-label="곡 제목 또는 가수 이름" autocomplete="off" maxlength="120" />
             <button class="search-button" type="submit">검색 <span aria-hidden="true">↗</span></button>
           </form>
         </section>
@@ -58,11 +47,7 @@
           <button id="clearRecent" class="clear-recent" type="button">기록 지우기</button>
         </details>
 
-        <section class="player-section" aria-labelledby="player-heading">
-          <div class="section-heading player-heading">
-            <div><h2 id="player-heading">재생</h2></div>
-            <span class="youtube-label"><span class="yt-play" aria-hidden="true">▶</span> YouTube</span>
-          </div>
+        <section class="player-section" aria-label="재생">
           <form id="videoForm" class="video-form">
             <label class="sr-only" for="videoUrl">YouTube 영상 링크 또는 ID</label>
             <input id="videoUrl" type="text" placeholder="YouTube 영상 링크 또는 ID 붙여넣기" autocomplete="off" inputmode="url" />

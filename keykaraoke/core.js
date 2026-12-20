@@ -9,7 +9,7 @@
     female: '노래방 MR 여자키',
   };
   const recentStorageKey = 'keykaraoke:recent:v1';
-  const recentLimit = 10;
+  const recentLimit = 20;
 
   function buildSearchUrl(kind, query) {
     if (!Object.prototype.hasOwnProperty.call(suffixes, kind)) {
@@ -42,7 +42,7 @@
   function isRecentRecord(record) {
     return Boolean(
       record && typeof record.query === 'string' && record.query.trim() &&
-      ['song', 'artist'].includes(record.searchMode) &&
+      ['song', 'artist', 'all'].includes(record.searchMode) &&
       Object.prototype.hasOwnProperty.call(suffixes, record.kind),
     );
   }
@@ -60,12 +60,12 @@
     const query = String(entry?.query ?? '').trim();
     const record = {
       query,
-      searchMode: entry?.searchMode,
+      searchMode: entry?.searchMode ?? 'all',
       kind: entry?.kind,
       savedAt: Date.now(),
     };
     if (!isRecentRecord(record)) throw new TypeError('Invalid recent search record');
-    const identity = (item) => `${item.query.toLocaleLowerCase()}\u0000${item.searchMode}\u0000${item.kind}`;
+    const identity = (item) => `${item.query.toLocaleLowerCase()}\u0000${item.kind}`;
     const updated = [record, ...readRecentSearches(storage).filter((item) => identity(item) !== identity(record))]
       .slice(0, recentLimit);
     storage.setItem(recentStorageKey, JSON.stringify(updated));

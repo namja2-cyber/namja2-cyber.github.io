@@ -12,7 +12,6 @@
   const recentCount = document.getElementById('recentCount');
   const recentList = document.getElementById('recentList');
   const clearRecentButton = document.getElementById('clearRecent');
-  const searchModeButtons = [...document.querySelectorAll('.search-mode-button')];
   const searchLinks = {
     original: document.getElementById('searchOriginal'),
     male: document.getElementById('searchMale'),
@@ -30,18 +29,6 @@
   let pendingVideoId = null;
   let toastTimer = null;
   let selectedSpeed = 1;
-  let searchMode = 'song';
-
-  function setSearchMode(mode) {
-    searchMode = mode;
-    searchModeButtons.forEach((button) => {
-      const selected = button.dataset.searchMode === mode;
-      button.classList.toggle('active', selected);
-      button.setAttribute('aria-pressed', String(selected));
-    });
-    queryInput.placeholder = mode === 'artist' ? '가수 이름을 입력해요' : '곡 제목을 입력해요';
-    queryInput.setAttribute('aria-label', mode === 'artist' ? '가수 이름' : '곡 제목');
-  }
 
   function updateSearches(query) {
     const cleaned = query.trim();
@@ -70,7 +57,8 @@
       const queryLabel = document.createElement('strong');
       queryLabel.textContent = entry.query;
       const detail = document.createElement('span');
-      detail.textContent = `${entry.searchMode === 'artist' ? '가수' : '곡'} · ${labels[entry.kind]}`;
+      const keyLabel = labels[entry.kind];
+      detail.textContent = entry.searchMode === 'artist' ? `가수 · ${keyLabel}` : entry.searchMode === 'song' ? `곡 · ${keyLabel}` : keyLabel;
       link.append(queryLabel, detail);
       recentList.append(link);
     });
@@ -195,13 +183,6 @@
 
   queryInput.addEventListener('input', () => updateSearches(queryInput.value));
 
-  searchModeButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      setSearchMode(button.dataset.searchMode);
-      queryInput.focus();
-    });
-  });
-
   Object.entries(searchLinks).forEach(([kind, link]) => {
     link.addEventListener('click', (event) => {
       const query = queryInput.value.trim();
@@ -214,7 +195,7 @@
       }
       link.href = buildSearchUrl(kind, query);
       try {
-        saveRecentSearch(window.localStorage, { query, searchMode, kind });
+        saveRecentSearch(window.localStorage, { query, searchMode: 'all', kind });
         renderRecentSearches();
       } catch (_) {
         showToast('브라우저에서 최근 곡을 저장할 수 없어요.');
@@ -271,7 +252,6 @@
     }
   });
 
-  setSearchMode(searchMode);
   updateSearches('');
   renderRecentSearches();
   loadYouTubeApi();
