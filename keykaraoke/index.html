@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#100d18" />
-    <meta name="description" content="원곡과 남자키·여자키 YouTube 버전을 찾아 내 속도로 불러보세요." />
+    <meta name="description" content="원곡과 남자키·여자키 YouTube 버전을 빠르게 찾아보세요." />
     <title>키골라 노래방</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23100d18'/%3E%3Cpath d='M25 43V19l21-5v23' fill='none' stroke='%23ff5d78' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='18' cy='43' r='7' fill='%23ff5d78'/%3E%3Ccircle cx='39' cy='38' r='7' fill='%23a8f0ee'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="./styles.css" />
@@ -46,37 +46,7 @@
           <div id="recentList" class="recent-list"></div>
           <button id="clearRecent" class="clear-recent" type="button">기록 지우기</button>
         </details>
-
-        <section class="player-section" aria-label="재생">
-          <form id="videoForm" class="video-form">
-            <label class="sr-only" for="videoUrl">YouTube 영상 링크 또는 ID</label>
-            <input id="videoUrl" type="text" placeholder="YouTube 영상 링크 또는 ID 붙여넣기" autocomplete="off" inputmode="url" />
-            <button type="submit" class="load-button">영상 불러오기</button>
-          </form>
-          <div class="player-frame">
-            <div id="playerPlaceholder" class="player-placeholder">
-              <div class="placeholder-disc"><span>▶</span></div>
-              <strong>YouTube 영상 링크 붙여넣기</strong>
-            </div>
-            <div id="player" class="youtube-player" aria-label="YouTube 영상 플레이어"></div>
-          </div>
-          <p id="playerStatus" class="player-status" role="status" aria-live="polite">영상을 선택해 링크를 붙여넣으세요.</p>
-        </section>
-
-        <section class="speed-section" aria-labelledby="speed-heading">
-          <div class="speed-label"><span class="speed-icon" aria-hidden="true">↗</span><div><p class="section-kicker">PLAYBACK CONTROL</p><h2 id="speed-heading">빠르기 조절</h2></div></div>
-          <div class="speed-controls" role="group" aria-label="재생 속도">
-            <button type="button" class="speed-button" data-rate="0.5" aria-pressed="false">0.5×</button>
-            <button type="button" class="speed-button" data-rate="0.75" aria-pressed="false">0.75×</button>
-            <button type="button" class="speed-button active" data-rate="1" aria-pressed="true">1×</button>
-            <button type="button" class="speed-button" data-rate="1.25" aria-pressed="false">1.25×</button>
-            <button type="button" class="speed-button" data-rate="1.5" aria-pressed="false">1.5×</button>
-            <button type="button" class="speed-button" data-rate="2" aria-pressed="false">2×</button>
-          </div>
-          <p class="speed-note">속도는 영상에 따라 사용할 수 있는 단계가 달라요.</p>
-        </section>
       </main>
-
     </div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script src="./core.js" defer></script>
