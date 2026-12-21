@@ -133,6 +133,12 @@
       "sender": "pimang",
       "text": "API 키 발급 3단계\n1. 위 콘솔 로그인 → 새 프로젝트 만들기\n2. API 및 서비스 → 라이브러리 → YouTube Data API v3 검색 → 사용\n3. API 및 서비스 → 사용자 인증 정보 → + 사용자 인증 정보 만들기 → API 키 → 복사\n\n※ 발급받은 키는 이 전달창에 절대 올리지 마세요! (공개 저장소)\n키골라2 맨 아래 [API 키 설정]에 직접 붙여 넣고, 폰으로 옮길 땐 카톡 나에게 보내기 이용하세요.",
       "time": "2026-12-21 15:03"
+    },
+    {
+      "id": "msg_1797834706_keykaraoke1",
+      "sender": "pimang",
+      "text": "키골라1 주소\nhttps://namja2-cyber.github.io/keykaraoke/",
+      "time": "2026-12-21 15:31"
     }
   ]
 }
